@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-06T03:55:29+00:00",
- "total": 18894,
+ "generated": "2026-12-07T12:29:04+00:00",
+ "total": 18893,
  "tiles": [
   {
    "id": "r0c0",
@@ -171,7 +171,7 @@
    "lngMin": 4.1,
    "lngMax": 4.9,
    "file": "tile_r4c1.json",
-   "count": 670
+   "count": 669
   },
   {
    "id": "r4c2",
