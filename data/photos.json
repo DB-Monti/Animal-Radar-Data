@@ -4787,5 +4787,11 @@
 "credit": "(c) 57Andrew, some rights reserved (CC BY-NC-ND)",
 "license": "CC-BY-NC-ND",
 "taxon": 495200
+},
+"Streptopelia hypopyrrha": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/359677514/medium.jpeg",
+"credit": "(c) Doug Charlton, some rights reserved (CC BY-NC), uploaded by Doug Charlton",
+"license": "CC-BY-NC",
+"taxon": 2958
 }
 }
