@@ -11,7 +11,12 @@
 "license": "CC-BY-NC",
 "taxon": 145300
 },
-"Accipiter gentilis": null,
+"Accipiter gentilis": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/61773674/medium.jpg",
+"credit": "(c) Luigi Andena, some rights reserved (CC BY-NC), uploaded by Luigi Andena",
+"license": "CC-BY-NC",
+"taxon": 1579015
+},
 "Accipiter nisus": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/60499639/medium.jpg",
 "credit": "(c) john.purvis, some rights reserved (CC BY-NC-SA)",
@@ -341,7 +346,12 @@
 "license": "CC-BY",
 "taxon": 144423
 },
-"Anthropoides virgo": null,
+"Anthropoides virgo": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/170977267/medium.jpg",
+"credit": "(c) Avinash Bhagat, some rights reserved (CC BY-NC), uploaded by Avinash Bhagat",
+"license": "CC-BY-NC",
+"taxon": 48
+},
 "Anthus campestris": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/650037342/medium.jpg",
 "credit": "(c) Johannes S., some rights reserved (CC BY), uploaded by Johannes S.",
@@ -432,7 +442,12 @@
 "license": "CC-BY-NC",
 "taxon": 6643
 },
-"Aquila clanga": null,
+"Aquila clanga": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/57957071/medium.jpg",
+"credit": "(c) swati kulkarni, some rights reserved (CC BY-NC-ND)",
+"license": "CC-BY-NC-ND",
+"taxon": 201035
+},
 "Aquila heliaca": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/129874502/medium.jpeg",
 "credit": "(c) Andrew Bazdyrev, some rights reserved (CC BY), uploaded by Andrew Bazdyrev",
@@ -445,7 +460,12 @@
 "license": "CC-BY",
 "taxon": 5083
 },
-"Aquila pomarina": null,
+"Aquila pomarina": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/300371533/medium.jpeg",
+"credit": "(c) zametnya, some rights reserved (CC BY-NC)",
+"license": "CC-BY-NC",
+"taxon": 201033
+},
 "Ara ambiguus": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/251572277/medium.jpeg",
 "credit": "(c) Walter Welss, some rights reserved (CC BY-NC), uploaded by Walter Welss",
@@ -665,7 +685,12 @@
 "license": "CC-BY-NC-ND",
 "taxon": 118597
 },
-"Bison bonasus": null,
+"Bison bonasus": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/375526856/medium.jpeg",
+"credit": "(c) valdom, some rights reserved (CC BY-NC)",
+"license": "CC-BY-NC",
+"taxon": 1696537
+},
 "Blicca bjoerkna": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/398150962/medium.jpg",
 "credit": "(c) Jörg Freyhof, some rights reserved (CC BY-NC)",
@@ -1071,16 +1096,36 @@
 "license": "CC-BY-NC",
 "taxon": 508097
 },
-"Charadrius alexandrinus": null,
-"Charadrius dubius": null,
+"Charadrius alexandrinus": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/379996503/medium.jpg",
+"credit": "(c) Szymon Bzoma, some rights reserved (CC BY-NC), uploaded by Szymon Bzoma",
+"license": "CC-BY-NC",
+"taxon": 1505620
+},
+"Charadrius dubius": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/70651798/medium.jpg",
+"credit": "(c) xulescu_g, some rights reserved (CC BY-SA), uploaded by xulescu_g",
+"license": "CC-BY-SA",
+"taxon": 1580336
+},
 "Charadrius hiaticula": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/8956/medium.jpg",
 "credit": "(c) Paul Roberts, some rights reserved (CC BY-NC)",
 "license": "CC-BY-NC",
 "taxon": 4801
 },
-"Charadrius leschenaultii": null,
-"Charadrius morinellus": null,
+"Charadrius leschenaultii": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/122028030/medium.jpg",
+"credit": "(c) Анна Голубева, some rights reserved (CC BY-NC-ND), uploaded by Анна Голубева",
+"license": "CC-BY-NC-ND",
+"taxon": 1505629
+},
+"Charadrius morinellus": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1935751/medium.jpg",
+"credit": "(c) Paul Cools, bazı hakları saklıdır (CC BY-NC), yükleyen: Paul Cools",
+"license": "CC-BY-NC",
+"taxon": 4788
+},
 "Chelidonichthys lucerna": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/279330602/medium.jpeg",
 "credit": "(c) Frédéric ANDRE, some rights reserved (CC BY-NC), uploaded by Frédéric ANDRE",
@@ -1135,7 +1180,12 @@
 "license": "CC-BY-NC",
 "taxon": 4512
 },
-"Chloephaga melanoptera": null,
+"Chloephaga melanoptera": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/390133377/medium.jpg",
+"credit": "(c) Ad Konings, some rights reserved (CC BY-NC), uploaded by Ad Konings",
+"license": "CC-BY-NC",
+"taxon": 514124
+},
 "Chloephaga picta": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/9870540/medium.jpeg",
 "credit": "(c) markus lilje, some rights reserved (CC BY-NC-ND), uploaded by markus lilje",
@@ -1692,10 +1742,25 @@
 "license": "CC-BY-NC",
 "taxon": 9210
 },
-"Emberiza pusilla": null,
-"Emberiza rustica": null,
+"Emberiza pusilla": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1939351/medium.jpg",
+"credit": "(c) Paul Cools, some rights reserved (CC BY-NC), uploaded by Paul Cools",
+"license": "CC-BY-NC",
+"taxon": 1720550
+},
+"Emberiza rustica": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/684147649/medium.jpg",
+"credit": "(c) Erik Eckstein, some rights reserved (CC BY-NC), uploaded by Erik Eckstein",
+"license": "CC-BY-NC",
+"taxon": 1081583
+},
 "Emberiza schoeniclus": null,
-"Emberiza spodocephala": null,
+"Emberiza spodocephala": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/202678941/medium.jpg",
+"credit": "(c) Анна Голубева, some rights reserved (CC BY-NC-ND), uploaded by Анна Голубева",
+"license": "CC-BY-NC-ND",
+"taxon": 1720555
+},
 "Emys orbicularis": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/230597692/medium.jpeg",
 "credit": "(c) Laurent Barthe, some rights reserved (CC BY-NC), uploaded by Laurent Barthe",
@@ -1732,7 +1797,12 @@
 "license": "CC-BY-NC",
 "taxon": 65450
 },
-"Eptesicus serotinus": null,
+"Eptesicus serotinus": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/2081650/medium.jpg",
+"credit": "(c) Mnolf, some rights reserved (CC BY-SA)",
+"license": "CC-BY-SA",
+"taxon": 1596127
+},
 "Equus asinus": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/140505310/medium.jpg",
 "credit": "(c) Justyn Stahl, some rights reserved (CC BY-NC), uploaded by Justyn Stahl",
@@ -2002,14 +2072,24 @@
 "taxon": 39847
 },
 "Grus canadensis": null,
-"Grus grus": null,
+"Grus grus": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/13745/medium.jpg",
+"credit": "(c) Tarique Sani, some rights reserved (CC BY-NC-SA)",
+"license": "CC-BY-NC-SA",
+"taxon": 41
+},
 "Grus japonensis": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/122932380/medium.jpg",
 "credit": "(c) naturepower2021, some rights reserved (CC BY-NC)",
 "license": "CC-BY-NC",
 "taxon": 39
 },
-"Grus vipio": null,
+"Grus vipio": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/102488482/medium.jpeg",
+"credit": "(c) Christoph Moning, some rights reserved (CC BY), uploaded by Christoph Moning",
+"license": "CC-BY",
+"taxon": 508057
+},
 "Gymnocephalus cernua": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/48683050/medium.jpg",
 "credit": "(c) Christa Rohrbach, some rights reserved (CC BY-NC-SA)",
@@ -2167,7 +2247,12 @@
 "taxon": 144517
 },
 "Ichthyosaura alpestris": null,
-"Ixobrychus minutus": null,
+"Ixobrychus minutus": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/523072440/medium.jpg",
+"credit": "(c) Oleg, some rights reserved (CC BY-NC), uploaded by Oleg",
+"license": "CC-BY-NC",
+"taxon": 1578961
+},
 "Jynx torquilla": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/105374707/medium.jpg",
 "credit": "(c) Happy The Monk Singh, some rights reserved (CC BY-NC), uploaded by Happy The Monk Singh",
@@ -2489,7 +2574,12 @@
 "license": "CC-BY-NC",
 "taxon": 7363
 },
-"Luscinia calliope": null,
+"Luscinia calliope": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/393256080/medium.jpg",
+"credit": "(c) Leonid, some rights reserved (CC BY-NC), uploaded by Leonid",
+"license": "CC-BY-NC",
+"taxon": 145064
+},
 "Luscinia luscinia": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/211475645/medium.jpg",
 "credit": "(c) Геннадий, some rights reserved (CC BY-NC), uploaded by Геннадий",
@@ -2691,7 +2781,12 @@
 "license": "CC-BY-NC",
 "taxon": 44280
 },
-"Microtus oeconomus": null,
+"Microtus oeconomus": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/28181300/medium.jpg",
+"credit": "(c) Cameron Eckert, some rights reserved (CC BY-NC), uploaded by Cameron Eckert",
+"license": "CC-BY-NC",
+"taxon": 887383
+},
 "Microtus subterraneus": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/215132035/medium.jpeg",
 "credit": "(c) clara_g, some rights reserved (CC BY-NC-SA), uploaded by clara_g",
@@ -2813,7 +2908,12 @@
 "license": "CC-BY-NC",
 "taxon": 43997
 },
-"Myodes glareolus": null,
+"Myodes glareolus": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/13472563/medium.jpg",
+"credit": "(c) Bird Explorers, some rights reserved (CC BY-NC), uploaded by Bird Explorers",
+"license": "CC-BY-NC",
+"taxon": 1431273
+},
 "Myotis bechsteinii": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/54080/medium.jpg",
 "credit": "(c) Ján Svetlík, some rights reserved (CC BY-NC-ND)",
@@ -2886,7 +2986,12 @@
 "license": "CC-BY-NC",
 "taxon": 1631566
 },
-"Neochen jubata": null,
+"Neochen jubata": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/342548672/medium.jpg",
+"credit": "(c) Oswaldo Hernández, some rights reserved (CC BY-NC), uploaded by Oswaldo Hernández",
+"license": "CC-BY-NC",
+"taxon": 514125
+},
 "Neogobius fluviatilis": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/339960043/medium.jpeg",
 "credit": "(c) Artem, some rights reserved (CC BY), uploaded by Artem",
@@ -2995,7 +3100,12 @@
 "license": "CC-BY-NC",
 "taxon": 116993
 },
-"Oceanodroma leucorhoa": null,
+"Oceanodroma leucorhoa": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/97169797/medium.jpg",
+"credit": "(c) pleasantbaymac, some rights reserved (CC BY-NC), uploaded by pleasantbaymac",
+"license": "CC-BY-NC",
+"taxon": 1289622
+},
 "Ocyphaps lophotes": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/53253035/medium.jpg",
 "credit": "(c) JJ Harrison, some rights reserved (CC BY-SA)",
@@ -3346,8 +3456,18 @@
 "license": "CC-BY-NC",
 "taxon": 117047
 },
-"Phylloscopus sibillatrix": null,
-"Phylloscopus tristis": null,
+"Phylloscopus sibillatrix": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/231450677/medium.jpg",
+"credit": "(c) Steve Garvie, some rights reserved (CC BY-SA)",
+"license": "CC-BY-SA",
+"taxon": 117048
+},
+"Phylloscopus tristis": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/119332989/medium.jpg",
+"credit": "(c) William Stephens, some rights reserved (CC BY), uploaded by William Stephens",
+"license": "CC-BY",
+"taxon": 362735
+},
 "Phylloscopus trochiloides": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/153892605/medium.jpg",
 "credit": "(c) Александр, some rights reserved (CC BY-NC-SA), uploaded by Александр",
@@ -3577,14 +3697,24 @@
 "license": "CC-BY",
 "taxon": 110054
 },
-"Porzana parva": null,
+"Porzana parva": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/323059744/medium.jpg",
+"credit": "(c) Erik Eckstein, some rights reserved (CC BY-NC), uploaded by Erik Eckstein",
+"license": "CC-BY-NC",
+"taxon": 508919
+},
 "Porzana porzana": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/41827491/medium.jpg",
 "credit": "(c) Dmitry Dubikovskiy, some rights reserved (CC BY-NC), uploaded by Dmitry Dubikovskiy",
 "license": "CC-BY-NC",
 "taxon": 178
 },
-"Porzana pusilla": null,
+"Porzana pusilla": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1834885/medium.jpg",
+"credit": "(c) Paul Cools, some rights reserved (CC BY-NC), uploaded by Paul Cools",
+"license": "CC-BY-NC",
+"taxon": 508920
+},
 "Procyon lotor": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/290431922/medium.jpeg",
 "credit": "(c) Kat Halsey, some rights reserved (CC BY-NC), uploaded by Kat Halsey",
@@ -3657,15 +3787,30 @@
 "license": "CC-BY-NC",
 "taxon": 144788
 },
-"Puffinus gravis": null,
-"Puffinus griseus": null,
+"Puffinus gravis": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/2415474/medium.jpg",
+"credit": "(c) Fyn Kynd, some rights reserved (CC BY-SA), uploaded by Fyn Kynd",
+"license": "CC-BY-SA",
+"taxon": 475120
+},
+"Puffinus griseus": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/342192558/medium.jpg",
+"credit": "(c) Oscar Thomas, some rights reserved (CC BY-NC), uploaded by Oscar Thomas",
+"license": "CC-BY-NC",
+"taxon": 502899
+},
 "Puffinus mauretanicus": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/8200600/medium.jpg",
 "credit": "(c) Markus  Lilje, some rights reserved (CC BY-NC-ND), uploaded by Markus  Lilje",
 "license": "CC-BY-NC-ND",
 "taxon": 73315
 },
-"Puffinus puffinus": null,
+"Puffinus puffinus": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/203014909/medium.jpg",
+"credit": "(c) Greg Holland, some rights reserved (CC BY-ND), uploaded by Greg Holland",
+"license": "CC-BY-ND",
+"taxon": 4093
+},
 "Pungitius pungitius": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/21964688/medium.jpg",
 "credit": "(c) Alex R, some rights reserved (CC BY-NC), uploaded by Alex R",
@@ -3822,7 +3967,12 @@
 "license": "CC-BY-NC",
 "taxon": 27730
 },
-"Salamandra salamandra": null,
+"Salamandra salamandra": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/159805189/medium.jpg",
+"credit": "(c) Frank Vassen, some rights reserved (CC BY)",
+"license": "CC-BY",
+"taxon": 27726
+},
 "Salmo salar": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/178009492/medium.jpg",
 "credit": "(c) stproc, some rights reserved (CC BY-NC)",
@@ -3967,7 +4117,12 @@
 "license": "CC-BY-NC",
 "taxon": 112581
 },
-"Sinosuthora webbiana": null,
+"Sinosuthora webbiana": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/2619096/medium.jpg",
+"credit": "(c) Kim, Hyun-tae, some rights reserved (CC BY), uploaded by Kim, Hyun-tae",
+"license": "CC-BY",
+"taxon": 1505899
+},
 "Sitta europaea": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/98789726/medium.jpg",
 "credit": "(c) Frank Vassen, some rights reserved (CC BY)",
@@ -4205,8 +4360,18 @@
 },
 "Sylvia communis": null,
 "Sylvia curruca": null,
-"Sylvia nisoria": null,
-"Sylvia undata": null,
+"Sylvia nisoria": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/211458488/medium.jpeg",
+"credit": "(c) sooloovey, some rights reserved (CC BY-NC), uploaded by sooloovey",
+"license": "CC-BY-NC",
+"taxon": 1289488
+},
+"Sylvia undata": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/5703674/medium.jpeg",
+"credit": "(c) Carles Pastor, some rights reserved (CC BY-SA), uploaded by Carles Pastor",
+"license": "CC-BY-SA",
+"taxon": 1289467
+},
 "Symphodus bailloni": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/204462948/medium.jpeg",
 "credit": "(c) Ana Santos, some rights reserved (CC BY-NC), uploaded by Ana Santos",
@@ -4286,7 +4451,12 @@
 "license": "CC-BY-NC",
 "taxon": 14110
 },
-"Tamias sibiricus": null,
+"Tamias sibiricus": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/553742110/medium.jpg",
+"credit": "(c) Дмитрий, some rights reserved (CC BY-NC), uploaded by Дмитрий",
+"license": "CC-BY-NC",
+"taxon": 520585
+},
 "Tamias striatus": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/2211106/medium.JPG",
 "credit": "(c) Mike Leveille, some rights reserved (CC BY-NC), uploaded by Mike Leveille",
@@ -4696,7 +4866,12 @@
 "license": "CC-BY-NC",
 "taxon": 3888
 },
-"Acanthis hornemanni": null,
+"Acanthis hornemanni": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/226173/medium.jpg",
+"credit": "(c) Bill Bouton, some rights reserved (CC BY-NC)",
+"license": "CC-BY-NC",
+"taxon": 145300
+},
 "Felis silvestris": {
 "url": "https://inaturalist-open-data.s3.amazonaws.com/photos/40361708/medium.jpg",
 "credit": "(c) Javisa Hun, some rights reserved (CC BY-NC), uploaded by Javisa Hun",
@@ -4793,5 +4968,89 @@
 "credit": "(c) Doug Charlton, some rights reserved (CC BY-NC), uploaded by Doug Charlton",
 "license": "CC-BY-NC",
 "taxon": 2958
+},
+"Actitis macularius": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/46532647/medium.jpg",
+"credit": "(c) Jason Headley, some rights reserved (CC BY-NC), uploaded by Jason Headley",
+"license": "CC-BY-NC",
+"taxon": 72458
+},
+"Aquila fasciata": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/6974428/medium.jpg",
+"credit": "(c) Paul Cools, some rights reserved (CC BY-NC), uploaded by Paul Cools",
+"license": "CC-BY-NC",
+"taxon": 144467
+},
+"Chroicocephalus philadelphia": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/211016518/medium.jpg",
+"credit": "(c) Scott O'Donnell, some rights reserved (CC BY-NC), uploaded by Scott O'Donnell",
+"license": "CC-BY-NC",
+"taxon": 144502
+},
+"Curruca cantillans": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/1852354/medium.jpg",
+"credit": "(c) Paul Cools, some rights reserved (CC BY-NC), uploaded by Paul Cools",
+"license": "CC-BY-NC",
+"taxon": 1289200
+},
+"Delphinapterus leucas": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/212179651/medium.jpg",
+"credit": "(c) Frédéric LEVIEZ, some rights reserved (CC BY-NC), uploaded by Frédéric LEVIEZ",
+"license": "CC-BY-NC",
+"taxon": 41461
+},
+"Gavia adamsii": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/99941538/medium.jpeg",
+"credit": "(c) gramandy, some rights reserved (CC BY-NC)",
+"license": "CC-BY-NC",
+"taxon": 4622
+},
+"Glareola pratincola": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/127206120/medium.jpg",
+"credit": "(c) Анна Голубева, some rights reserved (CC BY-NC-ND), uploaded by Анна Голубева",
+"license": "CC-BY-NC-ND",
+"taxon": 4604
+},
+"Hyla orientalis": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/664477759/medium.jpg",
+"credit": "(c) Александр Жуковский, some rights reserved (CC BY-NC), uploaded by Александр Жуковский",
+"license": "CC-BY-NC",
+"taxon": 70647
+},
+"Junco hyemalis": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/111714701/medium.jpeg",
+"credit": "(c) Craig K. Hunt, some rights reserved (CC BY-NC), uploaded by Craig K. Hunt",
+"license": "CC-BY-NC",
+"taxon": 10094
+},
+"Larus delawarensis": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/117303151/medium.jpg",
+"credit": "(c) Craig K. Hunt, some rights reserved (CC BY-NC), uploaded by Craig K. Hunt",
+"license": "CC-BY-NC",
+"taxon": 4364
+},
+"Mesoplodon bidens": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/246320414/medium.jpg",
+"credit": "(c) Ryan Zucker, some rights reserved (CC BY-NC), uploaded by Ryan Zucker",
+"license": "CC-BY-NC",
+"taxon": 41413
+},
+"Porphyrio porphyrio": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/176055601/medium.jpg",
+"credit": "(c) jjulio2000, some rights reserved (CC BY-NC)",
+"license": "CC-BY-NC",
+"taxon": 475028
+},
+"Quiscalus lugubris": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/26499415/medium.jpeg",
+"credit": "(c) Nicolas Olejnik, some rights reserved (CC BY), uploaded by Nicolas Olejnik",
+"license": "CC-BY",
+"taxon": 9600
+},
+"Rana dalmatina": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/397671283/medium.jpg",
+"credit": "(c) Alexandre Roux, some rights reserved (CC BY-NC-SA)",
+"license": "CC-BY-NC-SA",
+"taxon": 25669
 }
 }
