@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-10T17:37:04+00:00",
- "total": 18936,
+ "generated": "2026-12-11T19:00:05+00:00",
+ "total": 18939,
  "tiles": [
   {
    "id": "r0c0",
@@ -27,7 +27,7 @@
    "lngMin": 5.7,
    "lngMax": 6.5,
    "file": "tile_r0c3.json",
-   "count": 855
+   "count": 856
   },
   {
    "id": "r1c0",
@@ -63,7 +63,7 @@
    "lngMin": 5.7,
    "lngMax": 6.5,
    "file": "tile_r1c3.json",
-   "count": 752
+   "count": 751
   },
   {
    "id": "r2c0",
@@ -81,7 +81,7 @@
    "lngMin": 4.1,
    "lngMax": 4.9,
    "file": "tile_r2c1.json",
-   "count": 855
+   "count": 856
   },
   {
    "id": "r2c2",
@@ -135,7 +135,7 @@
    "lngMin": 4.9,
    "lngMax": 5.7,
    "file": "tile_r3c2.json",
-   "count": 844
+   "count": 845
   },
   {
    "id": "r3c3",
@@ -189,7 +189,7 @@
    "lngMin": 5.7,
    "lngMax": 6.5,
    "file": "tile_r4c3.json",
-   "count": 965
+   "count": 966
   },
   {
    "id": "r4c4",
