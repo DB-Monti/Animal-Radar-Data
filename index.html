@@ -201,7 +201,7 @@
     <!-- Footer met Contact & Bronnen -->
     <footer class="max-w-7xl w-full mx-auto px-4 py-8 border-t border-slate-800/80 flex flex-col md:flex-row justify-between items-center gap-6 mt-4">
         <div class="text-xs text-slate-500 font-medium text-center md:text-left">
-            &copy; 2026 AnimalRadar.nl — Alle rechten voorbehouden. <button onclick="installApp()" class="install-link underline decoration-slate-700 underline-offset-4 hover:text-emerald-400 cursor-pointer">📲 App installeren</button> · <a href="over.html" class="underline decoration-slate-700 underline-offset-4 hover:text-emerald-400">Over Animal Radar</a> · <a href="privacy.html" class="underline decoration-slate-700 underline-offset-4 hover:text-emerald-400">Privacy</a> <span id="data-updated"></span>
+            &copy; 2026 AnimalRadar.nl — Alle rechten voorbehouden. <button onclick="installApp()" class="install-link underline decoration-slate-700 underline-offset-4 hover:text-emerald-400 cursor-pointer">📲 App installeren</button> · <a href="soorten/" class="underline decoration-slate-700 underline-offset-4 hover:text-emerald-400">Alle soorten</a> · <a href="over.html" class="underline decoration-slate-700 underline-offset-4 hover:text-emerald-400">Over Animal Radar</a> · <a href="privacy.html" class="underline decoration-slate-700 underline-offset-4 hover:text-emerald-400">Privacy</a> <span id="data-updated"></span>
         </div>
 
         <div class="flex flex-col sm:flex-row items-center gap-5">
@@ -876,7 +876,25 @@
                         </div>
                     </div>`;
                 document.getElementById('detail-report')?.addEventListener('click', () => openReport(item));
+                speciesPageLink(item);
             }
+        }
+
+        // Link naar de soortpagina (soorten/<naam>.html) onder de detailkaart
+        let speciesSlugs = null;
+        async function speciesPageLink(item) {
+            try {
+                if (!speciesSlugs) speciesSlugs = await (await fetch('soorten/slugs.json')).json();
+            } catch (e) { speciesSlugs = {}; }
+            const slug = speciesSlugs[item.scientificName];
+            const btn = document.getElementById('detail-report');
+            if (!slug || !btn || document.getElementById('detail-more')) return;
+            const a = document.createElement('a');
+            a.id = 'detail-more';
+            a.href = `soorten/${slug}.html`;
+            a.className = 'mt-2 block text-xs font-bold text-emerald-300 hover:text-emerald-200 underline underline-offset-4';
+            a.textContent = `📖 Alles over de ${item.name.toLowerCase()}: wanneer en waar je hem ziet →`;
+            btn.after(a);
         }
 
         // Bij openen: zijn er te weinig recente waarnemingen, toon dan automatisch alle tijden
@@ -1261,6 +1279,12 @@
                 await Promise.all([loadIndex(), loadPhotos(), loadSpeciesIndex()]);
                 await loadAroundHome();
                 loadInView();
+                // Link vanaf een soortpagina: index.html?soort=Canis+lupus
+                const soort = new URLSearchParams(location.search).get('soort');
+                if (soort && speciesIndex[soort]) {
+                    const e = speciesIndex[soort];
+                    await selectSpecies({ key: soort, name: e.name, emoji: e.emoji, total: 0 });
+                }
             } catch (e) {
                 console.warn('Data niet beschikbaar:', e);
                 setStatus('OFFLINE');
