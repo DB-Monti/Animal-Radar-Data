@@ -1,0 +1,23 @@
+{
+  "name": "Animal Radar – De dieren van Nederland",
+  "short_name": "Animal Radar",
+  "description": "Ontdek welke bijzondere dieren er om je heen leven. Wat je kent, daar zorg je voor.",
+  "id": "/",
+  "start_url": "/index.html?bron=app",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020617",
+  "theme_color": "#020617",
+  "lang": "nl",
+  "categories": ["education", "lifestyle", "travel"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Voor kids", "url": "/kids.html", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Waarneming melden", "url": "/index.html#melden", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}
