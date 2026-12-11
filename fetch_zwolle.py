@@ -5,12 +5,14 @@ Toont alle zeldzame en zeer zeldzame gewervelde dieren (vogels, zoogdieren,
 reptielen, amfibieën) in Nederland.
 
 Nederland is verdeeld in tegels van ca. 55 x 55 km. Per tegel:
-  1. Tel per soort hoeveel waarnemingen er zijn (dit en vorig jaar).
-  2. Soorten met weinig waarnemingen zijn in die omgeving bijzonder:
-       <= ZEER_ZELDZAAM_MAX  -> "Zeer Zeldzaam"
-       <= ZELDZAAM_MAX       -> "Zeldzaam"
-     (zeldzaamheid is dus lokaal: een otter bij Zwolle telt, ook al is hij in
-      Friesland algemener)
+  1. Tel per soort hoeveel waarnemingen er in heel Nederland zijn (dit en vorig jaar).
+  2. Zeldzaamheid is landelijk: een soort met weinig waarnemingen in heel
+     Nederland is bijzonder, waar je hem ook ziet:
+       <= NATIONAAL_ZEER_ZELDZAAM_MAX  -> "Zeer Zeldzaam"
+       <= NATIONAAL_ZELDZAAM_MAX       -> "Zeldzaam"
+       <= NATIONAAL_VRIJ_ZELDZAAM_MAX  -> "Vrij Zeldzaam"
+       daarboven: algemeen, wordt niet getoond (konijn, merel, roodborst...)
+     Ontsnapte en uitgezette dieren (papegaaien, siervogels, exoten) tellen niet mee.
   3. Haal van die soorten de waarnemingen op, met Nederlandse naam.
   4. Soorten uit ALTIJD_TONEN komen er altijd bij.
   5. Aanvulling via iNaturalist (laatste INAT_DAGEN dagen; direct beschikbaar).
@@ -25,8 +27,10 @@ Uitvoer (map data/):
                              Verwijder dit bestand om alle foto's opnieuw op te halen.
 De website laadt alleen de tegels rond de gekozen locatie / het kaartbeeld.
 """
+import collections
 import json
 import os
+import random
 import time
 from concurrent.futures import ThreadPoolExecutor
 import urllib.request
@@ -52,8 +56,16 @@ INAT_DAGEN = 90
 INAT_PLACE_NL = 7506  # iNaturalist place_id van Nederland
 
 # Drempels (aantal waarnemingen per tegel in de periode)
-ZEER_ZELDZAAM_MAX = 5
+ZEER_ZELDZAAM_MAX = 5      # alleen gebruikt als de landelijke telling mislukt
 ZELDZAAM_MAX = 25
+
+# Landelijke zeldzaamheid: aantal waarnemingen in heel Nederland (dit + vorig jaar)
+NATIONAAL_ZEER_ZELDZAAM_MAX = 100
+NATIONAAL_ZELDZAAM_MAX = 1000
+NATIONAAL_VRIJ_ZELDZAAM_MAX = 4000   # vaker gezien = algemeen, niet tonen
+
+# Soorten zonder foto: zoveel per run opnieuw proberen
+FOTO_HERPROBEER = 40
 
 # Maximaal aantal waarnemingen per soort per tegel
 MAX_PER_SOORT = 25
@@ -78,8 +90,8 @@ ALTIJD_TONEN = [
     {"scientificName": "Haliaeetus albicilla", "name": "Zeearend", "emoji": "🦅", "size": "birds", "rarity": "Zeer Zeldzaam"},
     {"scientificName": "Pandion haliaetus", "name": "Visarend", "emoji": "🦅", "size": "birds", "rarity": "Zeer Zeldzaam"},
     {"scientificName": "Bubo bubo", "name": "Oehoe", "emoji": "🦉", "size": "birds", "rarity": "Zeer Zeldzaam"},
-    {"scientificName": "Ciconia nigra", "name": "Zwarte ooievaar", "emoji": "🦩", "size": "birds", "rarity": "Zeer Zeldzaam"},
-    {"scientificName": "Grus grus", "name": "Kraanvogel", "emoji": "🦩", "size": "birds", "rarity": "Vrij Zeldzaam"},
+    {"scientificName": "Ciconia nigra", "name": "Zwarte ooievaar", "emoji": "🐦", "size": "birds", "rarity": "Zeer Zeldzaam"},
+    {"scientificName": "Grus grus", "name": "Kraanvogel", "emoji": "🐦", "size": "birds", "rarity": "Vrij Zeldzaam"},
     {"scientificName": "Falco peregrinus", "name": "Slechtvalk", "emoji": "🦅", "size": "birds", "rarity": "Vrij Zeldzaam"},
     {"scientificName": "Corvus corax", "name": "Raaf", "emoji": "🐦‍⬛", "size": "birds", "rarity": "Zeldzaam"},
     {"scientificName": "Cervus elaphus", "name": "Edelhert", "emoji": "🦌", "size": "large", "rarity": "Vrij Zeldzaam"},
@@ -100,6 +112,37 @@ UITSLUITEN = {
     "Gallus gallus", "Numida meleagris", "Pavo cristatus", "Meleagris gallopavo", "Cairina moschata",
 }
 UITSLUITEN_WOORDEN = ("familiaris", "domesticus", "domestica", "catus")
+
+# Ontsnapte, uitgezette of uitgestorven dieren: geen Nederlandse natuur
+EXOOT_FAMILIES = {
+    "Psittacidae", "Psittaculidae", "Cacatuidae", "Psittrichasiidae", "Strigopidae",   # papegaaien, parkieten
+    "Estrildidae", "Ploceidae", "Viduidae", "Thraupidae", "Leiothrichidae",            # siervogeltjes
+    "Rheidae", "Dromaiidae", "Struthionidae", "Casuariidae",                           # loopvogels
+    "Numididae", "Cracidae", "Musophagidae", "Bucerotidae", "Ramphastidae",
+    "Macropodidae", "Rhinocerotidae", "Elephantidae", "Camelidae", "Procyonidae",
+}
+EXOOT_SOORTEN = {
+    # duiven
+    "Streptopelia roseogrisea", "Streptopelia hypopyrrha", "Spilopelia senegalensis", "Spilopelia chinensis",
+    "Chalcophaps indica", "Ocyphaps lophotes",
+    # eenden, ganzen, zwanen
+    "Tadorna cana", "Tadorna tadornoides", "Tadorna variegata", "Tadorna ferruginea", "Spatula rhynchotis",
+    "Anas poecilorhyncha", "Cygnus atratus", "Anser indicus", "Aix galericulata", "Branta hutchinsii",
+    "Alopochen aegyptiaca", "Branta canadensis", "Aix sponsa", "Dendrocygna viduata",
+    # fazanten en kwartels (de gewone fazant blijft)
+    "Chrysolophus pictus", "Chrysolophus amherstiae", "Syrmaticus reevesii", "Syrmaticus ellioti",
+    "Lophura nycthemera", "Lophura swinhoii", "Crossoptilon auritum", "Coturnix japonica", "Synoicus chinensis",
+    # overige vogels
+    "Platalea alba", "Mycteria ibis", "Bubo africanus", "Glaucidium brasilianum", "Haliaeetus leucocephalus",
+    "Grus japonensis", "Grus canadensis", "Ardeola grayii", "Threskiornis aethiopicus",
+    # zoogdieren
+    "Tamiops swinhoei", "Tamiasciurus hudsonicus", "Sciurus carolinensis", "Muntiacus reevesi",
+    "Callosciurus erythraeus", "Callosciurus finlaysonii", "Myocastor coypus", "Neovison vison",
+    # uitgestorven
+    "Coelodonta antiquitatis", "Mammuthus primigenius",
+}
+# Waarnemingen van dieren in gevangenschap of uitgezet (veld establishmentMeans / degreeOfEstablishment)
+GEVANGEN_WAARDEN = {"managed", "captive", "cultivated", "released"}
 
 BASIS_FILTERS = {
     "country": "NL",
@@ -211,10 +254,47 @@ def dutch_name(key, fallback):
             if v.get("language") in ("nld", "nl", "dut"):
                 n = str(v.get("vernacularName", "")).strip()
                 if n:
-                    return n[:1].upper() + n[1:]
+                    return nette_naam(n)
     except Exception:
         pass
     return fallback
+
+
+def nette_naam(n):
+    """Eerste letter hoofdletter, de rest van de woorden zoals in het Nederlands gebruikelijk klein."""
+    woorden = n.split(" ")
+    for i in range(1, len(woorden)):
+        w = woorden[i]
+        if len(w) > 1 and w[0].isupper() and w[1:].islower() and "'" not in woorden[i - 1]:
+            woorden[i] = w.lower()
+    n = " ".join(woorden)
+    return n[:1].upper() + n[1:]
+
+
+def national_counts(class_keys):
+    """Aantal waarnemingen per soort in heel Nederland (via GBIF facets)."""
+    counts, offset, page = {}, 0, 1000
+    while True:
+        params = dict(BASIS_FILTERS)
+        params.update({"classKey": class_keys, "limit": 0, "facet": "speciesKey",
+                       "facetLimit": page, "facetOffset": offset})
+        d = gbif_get("occurrence/search", params)
+        facets = d.get("facets") or []
+        rows = facets[0].get("counts", []) if facets else []
+        for r in rows:
+            counts[int(r["name"])] = int(r["count"])
+        if len(rows) < page or offset > 20000:
+            break
+        offset += page
+    return counts
+
+
+def nationale_zeldzaamheid(count):
+    if count <= NATIONAAL_ZEER_ZELDZAAM_MAX:
+        return "Zeer Zeldzaam"
+    if count <= NATIONAAL_ZELDZAAM_MAX:
+        return "Zeldzaam"
+    return "Vrij Zeldzaam"
 
 
 def species_counts(tile, class_keys):
@@ -269,7 +349,7 @@ def fetch_occurrences_batch(tile, keys):
 
 VOGEL_EMOJI = {
     "Accipitriformes": "🦅", "Falconiformes": "🦅", "Strigiformes": "🦉", "Anseriformes": "🦆",
-    "Gruiformes": "🦩", "Ciconiiformes": "🦩", "Pelecaniformes": "🦩", "Phoenicopteriformes": "🦩",
+    "Gruiformes": "🐦", "Ciconiiformes": "🐦", "Pelecaniformes": "🐦", "Phoenicopteriformes": "🦩",
     "Columbiformes": "🕊️", "Galliformes": "🐓", "Psittaciformes": "🦜",
 }
 SLANG_FAMILIES = {"Colubridae", "Viperidae", "Natricidae"}
@@ -283,6 +363,7 @@ NAAM_CORRECTIES = {
     "Balaenoptera musculus": "Blauwe vinvis",
     "Balaenoptera acutorostrata": "Dwergvinvis",
     "Megaptera novaeangliae": "Bultrug",
+    "Egretta garzetta": "Kleine zilverreiger",
     "Halichoerus grypus": "Grijze zeehond",
     "Phoca vitulina": "Gewone zeehond",
     "Pusa hispida": "Ringelrob",
@@ -345,6 +426,18 @@ def is_excluded(name):
     return any(w in n.lower().split() for w in UITSLUITEN_WOORDEN)
 
 
+def is_exoot(info, sci):
+    """Ontsnapt, uitgezet of uitgestorven: hoort niet bij de Nederlandse natuur."""
+    if sci in EXOOT_SOORTEN or info.get("family") in EXOOT_FAMILIES or info.get("order") == "Psittaciformes":
+        return True
+    return bool(info.get("extinct"))
+
+
+def is_gevangen(occ):
+    waarden = " ".join(str(occ.get(k) or "") for k in ("establishmentMeans", "degreeOfEstablishment")).lower()
+    return any(w in waarden for w in GEVANGEN_WAARDEN)
+
+
 def is_protected(meta):
     return meta["rarity"] == "Zeer Zeldzaam" or meta["scientificName"] in KWETSBAAR
 
@@ -381,7 +474,7 @@ def build_records(occurrences, meta, inat_ids_in_gbif):
     out = []
     protected = is_protected(meta)
     for occ in occurrences:
-        if is_excluded(occ.get("scientificName")):
+        if is_excluded(occ.get("scientificName")) or is_gevangen(occ):
             continue
         if str(occ.get("institutionCode", "")).lower() == "inaturalist" and occ.get("catalogNumber"):
             inat_ids_in_gbif.add(str(occ.get("catalogNumber")))
@@ -470,7 +563,7 @@ def handmatige_meldingen():
 # ---------------------------------------------------------------------------
 
 
-def process_tile(tile, class_keys, vaste_soorten, stats):
+def process_tile(tile, class_keys, vaste_soorten, stats, nat_counts):
     records, seen = [], set()
     meta_by_name, meta_by_key = {}, {}
     inat_ids_in_gbif = set()
@@ -505,8 +598,12 @@ def process_tile(tile, class_keys, vaste_soorten, stats):
         except Exception as e:
             print(f"  Fout bij {meta['name']}: {e}")
 
-    # Automatisch: soorten die in deze tegel weinig gezien worden
-    rare = {k: c for k, c in counts.items() if c <= ZELDZAAM_MAX and k not in vaste_soorten}
+    # Automatisch: soorten die in heel Nederland weinig gezien worden
+    if nat_counts:
+        rare = {k: nat_counts.get(k, 0) for k in counts
+                if nat_counts.get(k, 0) <= NATIONAAL_VRIJ_ZELDZAAM_MAX and k not in vaste_soorten}
+    else:  # landelijke telling mislukt: terugvallen op zeldzaamheid per tegel
+        rare = {k: c for k, c in counts.items() if c <= ZELDZAAM_MAX and k not in vaste_soorten}
 
     def prefetch(key):  # soortinformatie + Nederlandse naam (gecachet, ook over tegels heen)
         try:
@@ -529,7 +626,13 @@ def process_tile(tile, class_keys, vaste_soorten, stats):
                 continue
             if info.get("class") not in DIERGROEPEN:  # alleen vogels, zoogdieren, reptielen, amfibieën
                 continue
-            rarity = "Zeer Zeldzaam" if count <= ZEER_ZELDZAAM_MAX else "Zeldzaam"
+            if is_exoot(info, sci):
+                stats["exoten"] += 1
+                continue
+            if nat_counts:
+                rarity = nationale_zeldzaamheid(count)
+            else:
+                rarity = "Zeer Zeldzaam" if count <= ZEER_ZELDZAAM_MAX else "Zeldzaam"
             meta = classify(info)
             meta.update({"name": dutch_name(key, sci), "scientificName": sci, "rarity": rarity})
             remember(key, meta)
@@ -537,16 +640,31 @@ def process_tile(tile, class_keys, vaste_soorten, stats):
         except Exception as e:
             print(f"  Fout bij soort {key}: {e}")
 
+    # Soorten met weinig waarnemingen in deze tegel: samen in een paar verzoeken.
+    # Soorten met veel waarnemingen hier: los, met maximaal MAX_PER_SOORT resultaten.
+    weinig = [k for k in rare_meta if counts.get(k, 0) <= MAX_PER_SOORT]
+    veel = [k for k in rare_meta if counts.get(k, 0) > MAX_PER_SOORT]
     try:
-        occ_per_key = fetch_occurrences_batch(tile, rare_meta.keys())
+        occ_per_key = fetch_occurrences_batch(tile, weinig)
     except Exception as e:
         print(f"  Fout bij ophalen zeldzame soorten: {e}")
         occ_per_key = {}
+
+    def los(key):
+        try:
+            return key, fetch_occurrences(tile, key, MAX_PER_SOORT)
+        except Exception as e:
+            print(f"  Fout bij soort {key}: {e}")
+            return key, []
+
+    with ThreadPoolExecutor(GBIF_THREADS) as pool:
+        for key, occs in pool.map(los, veel):
+            occ_per_key[key] = occs
     for key, meta in rare_meta.items():
         recs = build_records(occ_per_key.get(key, []), meta, inat_ids_in_gbif)
         if recs:
             add(recs)
-            stats[meta["rarity"]] += 1
+            stats[meta["rarity"]] = stats.get(meta["rarity"], 0) + 1
 
     # iNaturalist
     try:
@@ -571,20 +689,23 @@ def process_tile(tile, class_keys, vaste_soorten, stats):
                     continue
                 meta = meta_by_key.get(key)
                 if meta is None:
-                    if key in counts:
+                    if nat_counts:
+                        if nat_counts.get(key, 0) > NATIONAAL_VRIJ_ZELDZAAM_MAX:
+                            continue  # algemene soort in Nederland
+                    elif key in counts:
                         continue  # gewone soort in deze omgeving
                     info = species_info(key)
-                    if info.get("class") not in DIERGROEPEN:
+                    if info.get("class") not in DIERGROEPEN or is_exoot(info, sci):
                         continue
                     common = str(taxon.get("preferred_common_name") or "").strip()
                     meta = classify(info)
                     meta.update({
-                        "name": (common[:1].upper() + common[1:]) if common else dutch_name(key, sci),
+                        "name": nette_naam(common) if common else dutch_name(key, sci),
                         "scientificName": sci,
-                        "rarity": "Zeer Zeldzaam",
+                        "rarity": nationale_zeldzaamheid(nat_counts.get(key, 0)) if nat_counts else "Zeer Zeldzaam",
                     })
                     remember(key, meta)
-                    stats["Zeer Zeldzaam"] += 1
+                    stats[meta["rarity"]] = stats.get(meta["rarity"], 0) + 1
                 meta_by_name[sci] = meta
             rec = build_inat_record(obs, meta)
             if rec:
@@ -618,9 +739,11 @@ def _usable_photo(photo):
 
 
 def find_species_photo(sci):
-    d = inat_get("taxa", {"q": sci, "per_page": 5, "locale": "nl"})
+    d = inat_get("taxa", {"q": sci, "per_page": 10, "locale": "nl", "is_active": "true"})
     results = d.get("results", [])
-    taxon = next((t for t in results if str(t.get("name", "")).lower() == sci.lower()), None)
+    taxon = next((t for t in results if str(t.get("name", "")).lower() == sci.lower()), None) \
+        or next((t for t in results if str(t.get("matched_term", "")).lower() == sci.lower()
+                 and t.get("rank") in ("species", "subspecies")), None)
     if not taxon:
         return None
     photo = _usable_photo(taxon.get("default_photo"))
@@ -644,13 +767,19 @@ def update_photos(sci_names, deadline):
     except Exception:
         photos = {}
     missing = sorted(n for n in sci_names if n and n not in photos)
-    print(f"Foto's: {len(photos)} bekend, {len(missing)} nieuwe soorten opzoeken...")
+    zonder = [n for n in sci_names if n and n in photos and not photos[n]]
+    random.shuffle(zonder)
+    missing += zonder[:FOTO_HERPROBEER]       # soorten zonder foto af en toe opnieuw proberen
+    print(f"Foto's: {len(photos)} bekend, {len(missing)} soorten opzoeken "
+          f"(waarvan {min(len(zonder), FOTO_HERPROBEER)} opnieuw)...")
     for sci in missing:
         if time.time() > deadline:
             print("  Tijdslimiet voor foto's bereikt; de rest volgt bij de volgende run.")
             break
         try:
-            photos[sci] = find_species_photo(sci)  # None = geen vrije foto gevonden
+            gevonden = find_species_photo(sci)
+            if gevonden or not photos.get(sci):
+                photos[sci] = gevonden  # None = geen vrije foto gevonden
         except Exception as e:
             print(f"  Geen foto voor {sci}: {e}")
     with open(PHOTOS_FILE, "w", encoding="utf-8") as f:
@@ -665,7 +794,7 @@ def update_photos(sci_names, deadline):
 
 def main():
     start = time.time()
-    stats = {"Zeer Zeldzaam": 0, "Zeldzaam": 0, "iNaturalist": 0}
+    stats = {"Zeer Zeldzaam": 0, "Zeldzaam": 0, "Vrij Zeldzaam": 0, "iNaturalist": 0, "exoten": 0}
     tiles = make_tiles()
 
     # Diergroepen
@@ -675,6 +804,16 @@ def main():
             class_keys.append(match_key(cls_name, "CLASS") or fallback)
         except Exception:
             class_keys.append(fallback)
+
+    # Landelijke tellingen (één keer, voor de zeldzaamheid)
+    try:
+        nat_counts = national_counts(class_keys)
+        verdeling = collections.Counter(
+            "algemeen" if c > NATIONAAL_VRIJ_ZELDZAAM_MAX else nationale_zeldzaamheid(c) for c in nat_counts.values())
+        print(f"Landelijk: {len(nat_counts)} soorten geteld -> {dict(verdeling)}")
+    except Exception as e:
+        print(f"Landelijke telling mislukt ({e}); zeldzaamheid wordt per tegel bepaald.")
+        nat_counts = {}
 
     # Vaste soorten (één keer opzoeken, geldt voor alle tegels)
     vaste_soorten = {}
@@ -699,7 +838,7 @@ def main():
             print(f"Tijdslimiet bereikt: tegel {tile['id']} en verder houden hun vorige gegevens.")
             break
         t0 = time.time()
-        recs = process_tile(tile, class_keys, vaste_soorten, stats)
+        recs = process_tile(tile, class_keys, vaste_soorten, stats, nat_counts)
         per_tile[tile["id"]] = recs
         print(f"[{i}/{len(tiles)}] tegel {tile['id']}: {len(recs)} waarnemingen ({time.time() - t0:.0f} s)")
 
@@ -753,7 +892,8 @@ def main():
 
     mins = (time.time() - start) / 60
     print(f"Klaar in {mins:.1f} min! {total} waarnemingen in {len(index_tiles)} tegels "
-          f"({stats['Zeer Zeldzaam']} zeer zeldzame en {stats['Zeldzaam']} zeldzame soort-tegelcombinaties; "
+          f"({stats['Zeer Zeldzaam']} zeer zeldzame, {stats['Zeldzaam']} zeldzame en {stats['Vrij Zeldzaam']} "
+          f"vrij zeldzame soort-tegelcombinaties; {stats['exoten']} keer een exoot overgeslagen; "
           f"{stats['iNaturalist']} extra via iNaturalist).")
 
 
