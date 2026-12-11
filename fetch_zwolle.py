@@ -60,9 +60,11 @@ ZEER_ZELDZAAM_MAX = 5      # alleen gebruikt als de landelijke telling mislukt
 ZELDZAAM_MAX = 25
 
 # Landelijke zeldzaamheid: aantal waarnemingen in heel Nederland (dit + vorig jaar)
-NATIONAAL_ZEER_ZELDZAAM_MAX = 100
-NATIONAAL_ZELDZAAM_MAX = 1000
-NATIONAAL_VRIJ_ZELDZAAM_MAX = 4000   # vaker gezien = algemeen, niet tonen
+# (GBIF bevat maar een deel van alle Nederlandse meldingen, dus de aantallen zijn lager
+#  dan je op Waarneming.nl ziet. Het landelijke aantal per soort staat als "nat" in species.json.)
+NATIONAAL_ZEER_ZELDZAAM_MAX = 50
+NATIONAAL_ZELDZAAM_MAX = 400
+NATIONAAL_VRIJ_ZELDZAAM_MAX = 1500   # vaker gezien = algemeen, niet tonen
 
 # Soorten zonder foto: zoveel per run opnieuw proberen
 FOTO_HERPROBEER = 40
@@ -108,6 +110,7 @@ KWETSBAAR = {
 UITSLUITEN = {
     "Homo sapiens", "Canis familiaris", "Felis catus", "Bos taurus", "Ovis aries", "Capra hircus",
     "Equus caballus", "Sus domesticus", "Oryctolagus cuniculus domesticus", "Cavia porcellus",
+    "Bubalus bubalis", "Bos indicus", "Lama glama", "Vicugna pacos",
     # Pluimvee en siervogels die vaak ontsnappen
     "Gallus gallus", "Numida meleagris", "Pavo cristatus", "Meleagris gallopavo", "Cairina moschata",
 }
@@ -120,6 +123,25 @@ EXOOT_FAMILIES = {
     "Rheidae", "Dromaiidae", "Struthionidae", "Casuariidae",                           # loopvogels
     "Numididae", "Cracidae", "Musophagidae", "Bucerotidae", "Ramphastidae",
     "Macropodidae", "Rhinocerotidae", "Elephantidae", "Camelidae", "Procyonidae",
+    "Phoenicopteridae", "Cardinalidae", "Pycnonotidae", "Paradoxornithidae", "Anhimidae",
+}
+# Families met veel ontsnapte siersoorten: alleen deze (wilde) soorten tellen mee
+ALLEEN_WILDE_SOORTEN = {
+    "Anatidae": {
+        "Anser anser", "Anser albifrons", "Anser erythropus", "Anser fabalis", "Anser serrirostris",
+        "Anser brachyrhynchus", "Branta leucopsis", "Branta bernicla", "Branta ruficollis",
+        "Cygnus olor", "Cygnus columbianus", "Cygnus cygnus", "Tadorna tadorna",
+        "Anas platyrhynchos", "Anas crecca", "Anas acuta", "Anas carolinensis", "Anas rubripes",
+        "Mareca penelope", "Mareca strepera", "Mareca americana", "Spatula clypeata", "Spatula querquedula",
+        "Spatula discors", "Netta rufina", "Aythya ferina", "Aythya fuligula", "Aythya marila", "Aythya nyroca",
+        "Aythya collaris", "Aythya affinis", "Somateria mollissima", "Somateria spectabilis", "Melanitta nigra",
+        "Melanitta fusca", "Melanitta perspicillata", "Clangula hyemalis", "Bucephala clangula",
+        "Mergellus albellus", "Mergus merganser", "Mergus serrator",
+    },
+    "Columbidae": {"Columba palumbus", "Columba oenas", "Columba livia", "Streptopelia decaocto",
+                   "Streptopelia turtur", "Streptopelia orientalis"},
+    "Phasianidae": {"Phasianus colchicus", "Perdix perdix", "Coturnix coturnix", "Lyrurus tetrix",
+                    "Tetrao urogallus", "Lagopus lagopus", "Lagopus muta"},
 }
 EXOOT_SOORTEN = {
     # duiven
@@ -135,6 +157,8 @@ EXOOT_SOORTEN = {
     # overige vogels
     "Platalea alba", "Mycteria ibis", "Bubo africanus", "Glaucidium brasilianum", "Haliaeetus leucocephalus",
     "Grus japonensis", "Grus canadensis", "Ardeola grayii", "Threskiornis aethiopicus",
+    "Anthropoides virgo", "Parabuteo unicinctus", "Dacelo novaeguineae", "Sinosuthora webbiana",
+    "Serinus canaria", "Leiothrix lutea", "Garrulax canorus", "Acridotheres tristis", "Lamprotornis superbus",
     # zoogdieren
     "Tamiops swinhoei", "Tamiasciurus hudsonicus", "Sciurus carolinensis", "Muntiacus reevesi",
     "Callosciurus erythraeus", "Callosciurus finlaysonii", "Myocastor coypus", "Neovison vison",
@@ -364,6 +388,8 @@ NAAM_CORRECTIES = {
     "Balaenoptera acutorostrata": "Dwergvinvis",
     "Megaptera novaeangliae": "Bultrug",
     "Egretta garzetta": "Kleine zilverreiger",
+    "Mustela nivalis": "Wezel",
+    "Hyla orientalis": "Boomkikker",
     "Halichoerus grypus": "Grijze zeehond",
     "Phoca vitulina": "Gewone zeehond",
     "Pusa hispida": "Ringelrob",
@@ -429,6 +455,9 @@ def is_excluded(name):
 def is_exoot(info, sci):
     """Ontsnapt, uitgezet of uitgestorven: hoort niet bij de Nederlandse natuur."""
     if sci in EXOOT_SOORTEN or info.get("family") in EXOOT_FAMILIES or info.get("order") == "Psittaciformes":
+        return True
+    wild = ALLEEN_WILDE_SOORTEN.get(info.get("family"))
+    if wild is not None and sci not in wild:
         return True
     return bool(info.get("extinct"))
 
@@ -563,6 +592,9 @@ def handmatige_meldingen():
 # ---------------------------------------------------------------------------
 
 
+SCI_NAAR_KEY = {}   # wetenschappelijke naam -> GBIF-soortnummer (voor het landelijke aantal)
+
+
 def process_tile(tile, class_keys, vaste_soorten, stats, nat_counts):
     records, seen = [], set()
     meta_by_name, meta_by_key = {}, {}
@@ -578,6 +610,7 @@ def process_tile(tile, class_keys, vaste_soorten, stats, nat_counts):
     def remember(key, meta):
         meta_by_name[meta["scientificName"]] = meta
         meta_by_key[key] = meta
+        SCI_NAAR_KEY[meta["scientificName"]] = key
 
     # Tellen per soort; lege tegel (zee/buitenland) -> overslaan
     try:
@@ -878,6 +911,10 @@ def main():
         index_tiles.append({**tile, "file": fname, "count": len(recs)})
         total += len(recs)
 
+    for sci, sp in species_index.items():     # landelijk aantal (GBIF, 2 jaar) erbij, handig om de grenzen te kiezen
+        key = SCI_NAAR_KEY.get(sci)
+        if key is not None and key in nat_counts:
+            sp["nat"] = nat_counts[key]
     with open(os.path.join(OUTPUT_DIR, "species.json"), "w", encoding="utf-8") as f:
         json.dump(species_index, f, ensure_ascii=False, separators=(",", ":"))
 
