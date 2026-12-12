@@ -5082,5 +5082,23 @@
 "credit": "(c) Ben Jobson, some rights reserved (CC BY), uploaded by Ben Jobson",
 "license": "CC-BY",
 "taxon": 56050
+},
+"Elaphe taeniura": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/677583202/medium.jpg",
+"credit": "(c) 藜梓柠, some rights reserved (CC BY-NC), uploaded by 藜梓柠",
+"license": "CC-BY-NC",
+"taxon": 558884
+},
+"Vipera berus": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/50352922/medium.jpeg",
+"credit": "(c) Kęstutis, some rights reserved (CC BY-NC), uploaded by Kęstutis",
+"license": "CC-BY-NC",
+"taxon": 966698
+},
+"Zootoca vivipara": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/17702906/medium.jpg",
+"credit": "(c) Philip Mark Osso, some rights reserved (CC BY-NC), uploaded by Philip Mark Osso",
+"license": "CC-BY-NC",
+"taxon": 35453
 }
 }

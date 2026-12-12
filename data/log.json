@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-12T09:48:41+00:00",
- "minuten": 109.9,
+ "generated": "2026-12-12T17:48:57+00:00",
+ "minuten": 21.4,
  "diergroepen": {
   "Aves": {
    "key": 212,
@@ -41,18 +41,30 @@
   "Hyperoartia": {
    "key": null,
    "waarnemingen_nl": null
+  },
+  "Squamata (via Vipera berus)": {
+   "key": 11592253
+  },
+  "Squamata (via Lacerta agilis)": {
+   "key": 11592253
+  },
+  "Squamata (via Natrix helvetica)": {
+   "key": 11592253
+  },
+  "Testudines (via Emys orbicularis)": {
+   "key": 11418114
   }
  },
- "landelijk_geteld": 722,
- "opvallende_soorten": 45,
- "mislukte_verzoeken": 57,
+ "landelijk_geteld": 754,
+ "opvallende_soorten": 50,
+ "mislukte_verzoeken": 0,
  "waarnemingen_per_groep": {
-  "herps": 1013,
-  "birds": 15187,
-  "large": 783,
-  "medium": 4246,
-  "fish": 521,
-  "wolf": 105
+  "herps": 2094,
+  "birds": 21723,
+  "large": 919,
+  "medium": 5836,
+  "fish": 660,
+  "wolf": 137
  },
  "tegels": {
   "r0c0": {
@@ -63,57 +75,57 @@
   "r0c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 714
+   "aantal": 735
   },
   "r0c3": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1349
+   "aantal": 1401
   },
   "r1c0": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1776
+   "aantal": 1794
   },
   "r1c1": {
-   "fouten": 4,
+   "fouten": 0,
    "gehouden": false,
-   "aantal": 1080
+   "aantal": 1145
   },
   "r1c2": {
-   "fouten": 3,
+   "fouten": 0,
    "gehouden": false,
-   "aantal": 1165
+   "aantal": 1235
   },
   "r1c3": {
-   "fouten": 2,
+   "fouten": 0,
    "gehouden": false,
-   "aantal": 1177
+   "aantal": 1240
   },
   "r2c0": {
-   "fouten": 4,
+   "fouten": 0,
    "gehouden": false,
-   "aantal": 1271
+   "aantal": 1352
   },
   "r2c1": {
-   "fouten": 6,
+   "fouten": 0,
    "gehouden": false,
-   "aantal": 2166
+   "aantal": 2331
   },
   "r2c2": {
-   "fouten": 5,
+   "fouten": 0,
    "gehouden": false,
-   "aantal": 1419
+   "aantal": 1565
   },
   "r2c3": {
-   "fouten": 5,
+   "fouten": 0,
    "gehouden": false,
-   "aantal": 1403
+   "aantal": 1535
   },
   "r2c4": {
-   "fouten": 2,
+   "fouten": 0,
    "gehouden": false,
-   "aantal": 743
+   "aantal": 797
   },
   "r3c0": {
    "fouten": 0,
@@ -121,24 +133,24 @@
    "aantal": 8
   },
   "r3c1": {
-   "fouten": 7,
+   "fouten": 0,
    "gehouden": false,
-   "aantal": 1993
+   "aantal": 2158
   },
   "r3c2": {
-   "fouten": 6,
+   "fouten": 0,
    "gehouden": false,
-   "aantal": 1454
+   "aantal": 1600
   },
   "r3c3": {
-   "fouten": 4,
+   "fouten": 0,
    "gehouden": false,
-   "aantal": 1413
+   "aantal": 1515
   },
   "r3c4": {
-   "fouten": 3,
+   "fouten": 0,
    "gehouden": false,
-   "aantal": 992
+   "aantal": 1080
   },
   "r4c0": {
    "fouten": 0,
@@ -146,17 +158,52 @@
    "aantal": 2
   },
   "r4c1": {
-   "fouten": 6,
+   "fouten": 0,
    "gehouden": false,
-   "aantal": 1727
+   "aantal": 1824
+  },
+  "r4c2": {
+   "fouten": 0,
+   "gehouden": false,
+   "aantal": 1131
+  },
+  "r4c3": {
+   "fouten": 0,
+   "gehouden": false,
+   "aantal": 1468
+  },
+  "r4c4": {
+   "fouten": 0,
+   "gehouden": false,
+   "aantal": 1374
+  },
+  "r5c1": {
+   "fouten": 0,
+   "gehouden": false,
+   "aantal": 49
+  },
+  "r5c2": {
+   "fouten": 0,
+   "gehouden": false,
+   "aantal": 1203
+  },
+  "r5c3": {
+   "fouten": 0,
+   "gehouden": false,
+   "aantal": 1778
+  },
+  "r5c4": {
+   "fouten": 0,
+   "gehouden": false,
+   "aantal": 1046
   }
  },
  "stats": {
-  "Zeer Zeldzaam": 252,
-  "Zeldzaam": 339,
-  "Vrij Zeldzaam": 548,
-  "iNaturalist": 716,
-  "exoten": 548,
-  "Opvallend": 644
+  "Zeer Zeldzaam": 378,
+  "Zeldzaam": 517,
+  "Vrij Zeldzaam": 800,
+  "iNaturalist": 917,
+  "exoten": 697,
+  "Opvallend": 1007
  }
 }
