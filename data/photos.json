@@ -5052,5 +5052,35 @@
 "credit": "(c) Alexandre Roux, some rights reserved (CC BY-NC-SA)",
 "license": "CC-BY-NC-SA",
 "taxon": 25669
+},
+"Erinaceus europaeus": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/132296376/medium.jpg",
+"credit": "(c) Michael Gäbler, some rights reserved (CC BY-SA)",
+"license": "CC-BY-SA",
+"taxon": 43042
+},
+"Eutamias sibiricus": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/553742110/medium.jpg",
+"credit": "(c) Дмитрий, some rights reserved (CC BY-NC), uploaded by Дмитрий",
+"license": "CC-BY-NC",
+"taxon": 520585
+},
+"Mergellus albellus": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/2779438/medium.jpg",
+"credit": "(c) Greg Lasley, some rights reserved (CC BY-NC), uploaded by Greg Lasley",
+"license": "CC-BY-NC",
+"taxon": 7192
+},
+"Milvus milvus": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/385450468/medium.jpg",
+"credit": "(c) Dr. Sven Gippner, some rights reserved (CC BY), uploaded by Dr. Sven Gippner",
+"license": "CC-BY",
+"taxon": 5267
+},
+"Mustelus mustelus": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/348484330/medium.jpeg",
+"credit": "(c) Ben Jobson, some rights reserved (CC BY), uploaded by Ben Jobson",
+"license": "CC-BY",
+"taxon": 56050
 }
 }

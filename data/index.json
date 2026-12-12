@@ -1,7 +1,16 @@
 {
- "generated": "2026-12-11T22:10:45+00:00",
- "total": 20836,
+ "generated": "2026-12-12T06:23:48+00:00",
+ "total": 30389,
  "tiles": [
+  {
+   "id": "r0c0",
+   "latMin": 50.7,
+   "latMax": 51.2,
+   "lngMin": 3.3,
+   "lngMax": 4.1,
+   "file": "tile_r0c0.json",
+   "count": 3
+  },
   {
    "id": "r0c2",
    "latMin": 50.7,
@@ -9,7 +18,7 @@
    "lngMin": 4.9,
    "lngMax": 5.7,
    "file": "tile_r0c2.json",
-   "count": 398
+   "count": 713
   },
   {
    "id": "r0c3",
@@ -18,7 +27,7 @@
    "lngMin": 5.7,
    "lngMax": 6.5,
    "file": "tile_r0c3.json",
-   "count": 956
+   "count": 1344
   },
   {
    "id": "r1c0",
@@ -27,7 +36,7 @@
    "lngMin": 3.3,
    "lngMax": 4.1,
    "file": "tile_r1c0.json",
-   "count": 1247
+   "count": 1761
   },
   {
    "id": "r1c1",
@@ -36,7 +45,7 @@
    "lngMin": 4.1,
    "lngMax": 4.9,
    "file": "tile_r1c1.json",
-   "count": 683
+   "count": 1117
   },
   {
    "id": "r1c2",
@@ -45,7 +54,7 @@
    "lngMin": 4.9,
    "lngMax": 5.7,
    "file": "tile_r1c2.json",
-   "count": 815
+   "count": 1174
   },
   {
    "id": "r1c3",
@@ -54,7 +63,7 @@
    "lngMin": 5.7,
    "lngMax": 6.5,
    "file": "tile_r1c3.json",
-   "count": 805
+   "count": 1194
   },
   {
    "id": "r2c0",
@@ -63,7 +72,7 @@
    "lngMin": 3.3,
    "lngMax": 4.1,
    "file": "tile_r2c0.json",
-   "count": 884
+   "count": 1329
   },
   {
    "id": "r2c1",
@@ -72,7 +81,7 @@
    "lngMin": 4.1,
    "lngMax": 4.9,
    "file": "tile_r2c1.json",
-   "count": 1631
+   "count": 2258
   },
   {
    "id": "r2c2",
@@ -81,7 +90,7 @@
    "lngMin": 4.9,
    "lngMax": 5.7,
    "file": "tile_r2c2.json",
-   "count": 1034
+   "count": 1481
   },
   {
    "id": "r2c3",
@@ -90,7 +99,7 @@
    "lngMin": 5.7,
    "lngMax": 6.5,
    "file": "tile_r2c3.json",
-   "count": 1026
+   "count": 1446
   },
   {
    "id": "r2c4",
@@ -99,7 +108,7 @@
    "lngMin": 6.5,
    "lngMax": 7.3,
    "file": "tile_r2c4.json",
-   "count": 370
+   "count": 748
   },
   {
    "id": "r3c0",
@@ -108,7 +117,7 @@
    "lngMin": 3.3,
    "lngMax": 4.1,
    "file": "tile_r3c0.json",
-   "count": 5
+   "count": 8
   },
   {
    "id": "r3c1",
@@ -117,7 +126,7 @@
    "lngMin": 4.1,
    "lngMax": 4.9,
    "file": "tile_r3c1.json",
-   "count": 1588
+   "count": 2104
   },
   {
    "id": "r3c2",
@@ -126,7 +135,7 @@
    "lngMin": 4.9,
    "lngMax": 5.7,
    "file": "tile_r3c2.json",
-   "count": 1109
+   "count": 1548
   },
   {
    "id": "r3c3",
@@ -135,7 +144,7 @@
    "lngMin": 5.7,
    "lngMax": 6.5,
    "file": "tile_r3c3.json",
-   "count": 1025
+   "count": 1439
   },
   {
    "id": "r3c4",
@@ -144,7 +153,7 @@
    "lngMin": 6.5,
    "lngMax": 7.3,
    "file": "tile_r3c4.json",
-   "count": 626
+   "count": 1018
   },
   {
    "id": "r4c0",
@@ -153,7 +162,7 @@
    "lngMin": 3.3,
    "lngMax": 4.1,
    "file": "tile_r4c0.json",
-   "count": 1
+   "count": 2
   },
   {
    "id": "r4c1",
@@ -162,7 +171,7 @@
    "lngMin": 4.1,
    "lngMax": 4.9,
    "file": "tile_r4c1.json",
-   "count": 1287
+   "count": 1810
   },
   {
    "id": "r4c2",
@@ -171,7 +180,7 @@
    "lngMin": 4.9,
    "lngMax": 5.7,
    "file": "tile_r4c2.json",
-   "count": 700
+   "count": 1119
   },
   {
    "id": "r4c3",
@@ -180,7 +189,7 @@
    "lngMin": 5.7,
    "lngMax": 6.5,
    "file": "tile_r4c3.json",
-   "count": 1009
+   "count": 1426
   },
   {
    "id": "r4c4",
@@ -189,7 +198,7 @@
    "lngMin": 6.5,
    "lngMax": 7.3,
    "file": "tile_r4c4.json",
-   "count": 918
+   "count": 1312
   },
   {
    "id": "r5c1",
@@ -198,7 +207,7 @@
    "lngMin": 4.1,
    "lngMax": 4.9,
    "file": "tile_r5c1.json",
-   "count": 10
+   "count": 48
   },
   {
    "id": "r5c2",
@@ -207,7 +216,7 @@
    "lngMin": 4.9,
    "lngMax": 5.7,
    "file": "tile_r5c2.json",
-   "count": 762
+   "count": 1178
   },
   {
    "id": "r5c3",
@@ -216,7 +225,7 @@
    "lngMin": 5.7,
    "lngMax": 6.5,
    "file": "tile_r5c3.json",
-   "count": 1286
+   "count": 1766
   },
   {
    "id": "r5c4",
@@ -225,7 +234,7 @@
    "lngMin": 6.5,
    "lngMax": 7.3,
    "file": "tile_r5c4.json",
-   "count": 661
+   "count": 1043
   }
  ]
 }
