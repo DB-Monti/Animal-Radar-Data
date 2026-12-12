@@ -79,7 +79,7 @@ MAX_LOOPTIJD_MIN = 100
 FOTO_LOOPTIJD_MIN = 120
 
 # Aantal gelijktijdige verzoeken aan GBIF (soortinformatie en namen)
-GBIF_THREADS = 8
+GBIF_THREADS = 4   # niet te veel tegelijk, anders gaat GBIF verzoeken weigeren
 
 # Diergroepen die meedoen (wetenschappelijke naam -> GBIF-key als terugval)
 DIERGROEPEN = {"Aves": 212, "Mammalia": 359, "Reptilia": 358, "Amphibia": 131,
@@ -308,7 +308,10 @@ INAT_API = "https://api.inaturalist.org/v1/"
 _cache = {}
 
 
-def http_get(url, pause=0.05, retries=3):
+FOUTEN = {"aantal": 0}   # mislukte verzoeken (na alle herhalingen), voor de controle per tegel
+
+
+def http_get(url, pause=0.05, retries=5):
     if url in _cache:
         return _cache[url]
     last_err = None
@@ -322,11 +325,13 @@ def http_get(url, pause=0.05, retries=3):
             return data
         except Exception as e:
             last_err = e
-            time.sleep(2 * (attempt + 1))
+            druk = "429" in str(e) or "503" in str(e) or "timed out" in str(e).lower()
+            time.sleep((10 if druk else 2) * (attempt + 1))   # bij drukte langer wachten
+    FOUTEN["aantal"] += 1
     raise last_err
 
 
-def gbif_get(path, params=None, retries=3):
+def gbif_get(path, params=None, retries=5):
     url = API + path
     if params:
         url += "?" + urllib.parse.urlencode(params, doseq=True)
@@ -946,14 +951,23 @@ def main():
 
     # Diergroepen
     class_keys = []
+    diag_klassen = {}
     for cls_name, fallback in DIERGROEPEN.items():
         try:
             key = match_key(cls_name, "CLASS") or fallback
         except Exception:
             key = fallback
+        aantal = None
+        if key:
+            try:   # hoeveel waarnemingen GBIF voor deze groep in Nederland heeft (controle)
+                q = dict(BASIS_FILTERS); q.update({"classKey": key, "limit": 0})
+                aantal = gbif_get("occurrence/search", q).get("count")
+            except Exception:
+                pass
         if key and key not in class_keys:
             class_keys.append(key)
-        print(f"Diergroep {cls_name}: {key}")
+        diag_klassen[cls_name] = {"key": key, "waarnemingen_nl": aantal}
+        print(f"Diergroep {cls_name}: {key} ({aantal} waarnemingen in NL)")
 
     # Landelijke tellingen (één keer, voor de zeldzaamheid)
     try:
@@ -999,14 +1013,18 @@ def main():
 
     # Tegels verwerken (met tijdsbewaking)
     per_tile = {}
+    tegel_fouten = {}
+    diag_tegels = {}
     deadline = start + MAX_LOOPTIJD_MIN * 60
     for i, tile in enumerate(tiles, 1):
         if time.time() > deadline:
             print(f"Tijdslimiet bereikt: tegel {tile['id']} en verder houden hun vorige gegevens.")
             break
         t0 = time.time()
+        fouten_voor = FOUTEN["aantal"]
         recs = process_tile(tile, class_keys, vaste_soorten, stats, nat_counts, opvallende_soorten)
         per_tile[tile["id"]] = recs
+        tegel_fouten[tile["id"]] = FOUTEN["aantal"] - fouten_voor
         print(f"[{i}/{len(tiles)}] tegel {tile['id']}: {len(recs)} waarnemingen ({time.time() - t0:.0f} s)")
 
     # Handmatige meldingen in de juiste tegel
@@ -1029,9 +1047,24 @@ def main():
                 if os.path.exists(path):
                     os.remove(path)
                 continue
-            recs.sort(key=lambda x: x["seenAt"], reverse=True)
-            with open(path, "w", encoding="utf-8") as f:
-                json.dump(recs, f, ensure_ascii=False, separators=(",", ":"))
+            fout = tegel_fouten.get(tile["id"], 0)
+            oud = None
+            if fout and os.path.exists(path):
+                try:
+                    with open(path, encoding="utf-8") as f:
+                        oud = json.load(f)
+                except Exception:
+                    oud = None
+            if oud and len(recs) < 0.7 * len(oud):
+                # Te veel mislukte verzoeken: liever de vorige (volledige) versie houden
+                print(f"Tegel {tile['id']}: {fout} mislukte verzoeken, {len(recs)} i.p.v. {len(oud)} waarnemingen -> vorige versie gehouden.")
+                recs = oud
+                diag_tegels[tile["id"]] = {"fouten": fout, "gehouden": True, "aantal": len(oud)}
+            else:
+                recs.sort(key=lambda x: x["seenAt"], reverse=True)
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump(recs, f, ensure_ascii=False, separators=(",", ":"))
+                diag_tegels[tile["id"]] = {"fouten": fout, "gehouden": False, "aantal": len(recs)}
         elif os.path.exists(path):          # niet aan de beurt gekomen: vorige versie houden
             with open(path, encoding="utf-8") as f:
                 recs = json.load(f)
@@ -1062,6 +1095,26 @@ def main():
         }, f, ensure_ascii=False, indent=1)
 
     mins = (time.time() - start) / 60
+    # Controlebestand: handig om te zien of alles goed ging (data/log.json)
+    try:
+        soort_per_groep = collections.Counter()
+        for r in (r for recs in per_tile.values() for r in recs):
+            soort_per_groep[r.get("size", "?")] += 1
+        with open(os.path.join(OUTPUT_DIR, "log.json"), "w", encoding="utf-8") as f:
+            json.dump({
+                "generated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "minuten": round((time.time() - start) / 60, 1),
+                "diergroepen": diag_klassen,
+                "landelijk_geteld": len(nat_counts),
+                "opvallende_soorten": len(opvallende_soorten),
+                "mislukte_verzoeken": FOUTEN["aantal"],
+                "waarnemingen_per_groep": dict(soort_per_groep),
+                "tegels": diag_tegels,
+                "stats": stats,
+            }, f, ensure_ascii=False, indent=1)
+    except Exception as e:
+        print(f"log.json niet geschreven: {e}")
+
     print(f"Klaar in {mins:.1f} min! {total} waarnemingen in {len(index_tiles)} tegels "
           f"({stats['Zeer Zeldzaam']} zeer zeldzame, {stats['Zeldzaam']} zeldzame en {stats['Vrij Zeldzaam']} "
           f"vrij zeldzame soort-tegelcombinaties; {stats['exoten']} keer een exoot overgeslagen; "
