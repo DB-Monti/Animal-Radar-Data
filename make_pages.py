@@ -34,6 +34,7 @@ GROEPEN = [  # (sleutel, titel, emoji)
     ("zeezoogdieren", "Walvissen, dolfijnen en zeehonden", "🐋"),
     ("vleermuizen", "Vleermuizen", "🦇"),
     ("reptielen-amfibieen", "Reptielen en amfibieën", "🐸"),
+    ("vissen", "Vissen, haaien en roggen", "🐟"),
 ]
 
 WOLVENMELDPUNT = "https://www.wolveninnederland.nl/"
@@ -58,6 +59,8 @@ def groep_van(rec):
         return "vleermuizen"
     if size == "herps" or e in ("🐍", "🦎", "🐢", "🐸"):
         return "reptielen-amfibieen"
+    if size == "fish" or e in ("🐟", "🦈"):
+        return "vissen"
     return "zoogdieren"
 
 
@@ -306,7 +309,7 @@ def soortpagina(sp, alle, fotos, weetjes, bijgewerkt, vandaag):
 def overzicht(alle, bijgewerkt, totaal):
     titel = "Alle diersoorten op Animal Radar | Bijzondere dieren in Nederland"
     beschrijving = (f"{len(alle)} bijzondere diersoorten in Nederland: vogels, zoogdieren, zeezoogdieren, "
-                    "vleermuizen, reptielen en amfibieën. Met waarnemingen, foto's en weetjes.")
+                    "vleermuizen, reptielen, amfibieën en vissen. Met waarnemingen, foto's en weetjes.")
     out = [kop(titel, beschrijving, "soorten/")]
     out.append(f'        <p class="kruimel"><a href="../index.html">Animal Radar</a> › Soorten</p>\n')
     totaal_nl = f"{totaal:,}".replace(",", ".")
@@ -381,7 +384,7 @@ def main():
         soortinfo = json.load(open(os.path.join(DATA, "species.json"), encoding="utf-8"))
     except Exception:
         soortinfo = {}
-    rang = {"Zeer Zeldzaam": 0, "Zeldzaam": 1, "Vrij Zeldzaam": 2}
+    rang = {"Zeer Zeldzaam": 0, "Zeldzaam": 1, "Vrij Zeldzaam": 2, "Opvallend": 4}
 
     def dagen(r):
         try:

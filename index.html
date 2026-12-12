@@ -147,6 +147,7 @@
                     <button onclick="setSizeFilter('medium')" id="size-medium" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer transition">🦊 Zoogdieren</button>
                     <button onclick="setSizeFilter('birds')" id="size-birds" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer transition">🦅 Vogels</button>
                     <button onclick="setSizeFilter('herps')" id="size-herps" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer transition">🐸 Reptielen & amfibieën</button>
+                    <button onclick="setSizeFilter('fish')" id="size-fish" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer transition">🐟 Vissen</button>
 
                     <div class="w-px h-6 bg-slate-700 mx-1 hidden sm:block"></div>
 
@@ -281,7 +282,7 @@
                     <span class="mt-0.5">🐾</span>
                     <div>
                         <strong class="text-emerald-400 block">GBIF (Global Biodiversity Information Facility)</strong>
-                        Dierwaarnemingen, tijdstippen en locaties worden dagelijks via de GBIF API opgehaald. Zeldzaamheid bepalen we landelijk: hoe vaak een soort de afgelopen twee jaar in heel Nederland is waargenomen. Algemene soorten en ontsnapte dieren, zoals papegaaien en siervogels, tonen we niet.
+                        Dierwaarnemingen, tijdstippen en locaties worden dagelijks via de GBIF API opgehaald. Zeldzaamheid bepalen we landelijk: hoe vaak een soort de afgelopen twee jaar in heel Nederland is waargenomen. Daarnaast tonen we een aantal bekende, mooie soorten met het label "Opvallend", zoals de ijsvogel, de das en de zeehond. Overige algemene soorten en ontsnapte dieren, zoals papegaaien, siervogels en vijvervissen, tonen we niet.
                     </div>
                 </li>
                 <li class="flex items-start gap-2">
@@ -490,6 +491,7 @@
             'zeer zeldzaam': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
             'zeldzaam': 'bg-violet-500/20 text-violet-300 border-violet-500/40',
             'vrij zeldzaam': 'bg-sky-500/20 text-sky-300 border-sky-500/40',
+            'opvallend': 'bg-teal-500/15 text-teal-300 border-teal-500/30',
         };
         const WOLF_BADGE = 'bg-red-500/20 text-red-300 border-red-500/40';
         const DEFAULT_BADGE = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
@@ -818,6 +820,8 @@
             { words: ['vleermuis', 'vleermuizen'], name: 'Alle vleermuizen', emoji: '🦇', test: sp => sp.emoji === '🦇' },
             { words: ['slang', 'slangen'], name: 'Alle slangen', emoji: '🐍', test: sp => sp.emoji === '🐍' },
             { words: ['hert', 'herten', 'wild', 'zwijn'], name: 'Alle herten & zwijnen', emoji: '🦌', test: sp => sp.emoji === '🦌' || sp.emoji === '🐗' },
+            { words: ['vis', 'vissen'], name: 'Alle vissen', emoji: '🐟', test: sp => sp.emoji === '🐟' || sp.emoji === '🦈' },
+            { words: ['haai', 'haaien', 'rog', 'roggen'], name: 'Alle haaien & roggen', emoji: '🦈', test: sp => sp.emoji === '🦈' },
         ];
 
         function findGroups(q, all) {
@@ -1019,7 +1023,7 @@
 
         function setSizeFilter(size) {
             currentSize = size;
-            ['all', 'wolf', 'large', 'medium', 'birds', 'herps'].forEach(val => {
+            ['all', 'wolf', 'large', 'medium', 'birds', 'herps', 'fish'].forEach(val => {
                 const btn = document.getElementById('size-' + val);
                 if (btn) {
                     btn.className = val === size

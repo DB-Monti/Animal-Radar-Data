@@ -207,6 +207,7 @@
             { id: 'mammal', label: '🦊 Zoogdieren' },
             { id: 'sea',    label: '🐬 Zeedieren' },
             { id: 'herps',  label: '🐸 Kikkers & slangen' },
+            { id: 'fish',   label: '🐟 Vissen' },
         ];
 
         // ------------------------------------------------------------------
@@ -259,6 +260,7 @@
             mammal: ['Dit dier is hier niet vaak gezien. Bijzonder!', 'Veel zoogdieren zijn vooral \'s avonds en \'s nachts wakker.'],
             sea: ['Dit dier woont in de zee.', 'Soms zie je het vanaf het strand of de dijk.'],
             herps: ['Dit dier heeft het graag warm en zit vaak in de zon.', 'Wees stil en kijk goed, ze zijn snel weg!'],
+            fish: ['Vissen ademen onder water met hun kieuwen.', 'Kijk eens vanaf een brug of steiger in helder water!'],
         };
 
         // ------------------------------------------------------------------
@@ -278,6 +280,7 @@
             if (r.label === 'Zeezoogdier') return 'sea';
             if (r.size === 'birds') return 'birds';
             if (r.size === 'herps') return 'herps';
+            if (r.size === 'fish') return 'fish';
             return 'mammal';
         }
 
@@ -299,6 +302,7 @@
             if (r === 'zeer zeldzaam') return '⭐⭐⭐ Superzeldzaam';
             if (r === 'zeldzaam') return '⭐⭐ Heel zeldzaam';
             if (r === 'vrij zeldzaam') return '⭐ Zeldzaam';
+            if (r === 'opvallend') return '👀 Mooi om te zien';
             return '🙂 Bijzonder';
         }
 

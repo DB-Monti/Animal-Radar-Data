@@ -82,7 +82,31 @@ FOTO_LOOPTIJD_MIN = 120
 GBIF_THREADS = 8
 
 # Diergroepen die meedoen (wetenschappelijke naam -> GBIF-key als terugval)
-DIERGROEPEN = {"Aves": 212, "Mammalia": 359, "Reptilia": 358, "Amphibia": 131}
+DIERGROEPEN = {"Aves": 212, "Mammalia": 359, "Reptilia": 358, "Amphibia": 131,
+               "Actinopterygii": 204, "Elasmobranchii": 121}   # + beenvissen en haaien/roggen
+
+# Bekende, mooie soorten die niet zeldzaam zijn maar wel leuk om te zien.
+# Ze krijgen het label "Opvallend" en maximaal MAX_PER_OPVALLEND waarnemingen per tegel.
+# (Is zo'n soort landelijk toch zeldzaam, dan krijgt hij gewoon het zeldzaamheidslabel.)
+MAX_PER_OPVALLEND = 10
+OPVALLEND = [
+    # vogels
+    "Alcedo atthis", "Platalea leucorodia", "Ardea alba", "Ciconia ciconia", "Botaurus stellaris",
+    "Tyto alba", "Strix aluco", "Asio otus", "Athene noctua", "Asio flammeus",
+    "Accipiter gentilis", "Pernis apivorus", "Circus aeruginosus", "Circus cyaneus", "Falco subbuteo",
+    "Milvus milvus", "Oriolus oriolus", "Dryocopus martius", "Picus viridis", "Luscinia megarhynchos",
+    "Luscinia svecica", "Panurus biarmicus", "Recurvirostra avosetta", "Limosa limosa", "Numenius arquata",
+    "Cygnus columbianus", "Branta leucopsis", "Mergellus albellus", "Cinclus cinclus", "Lanius collurio",
+    # zoogdieren
+    "Meles meles", "Martes martes", "Martes foina", "Mustela erminea", "Mustela nivalis", "Sciurus vulgaris",
+    "Erinaceus europaeus", "Capreolus capreolus", "Vulpes vulpes", "Lepus europaeus", "Dama dama",
+    "Phoca vitulina", "Halichoerus grypus", "Phocoena phocoena",
+    # reptielen en amfibieën
+    "Vipera berus", "Natrix helvetica", "Lacerta agilis", "Zootoca vivipara", "Anguis fragilis",
+    "Triturus cristatus", "Hyla arborea", "Epidalea calamita",
+    # vissen
+    "Salmo salar", "Salmo trutta", "Hippocampus hippocampus", "Hippocampus guttulatus", "Esox lucius",
+]
 
 # Soorten die altijd getoond worden, met vaste naam/zeldzaamheid
 ALTIJD_TONEN = [
@@ -104,6 +128,9 @@ ALTIJD_TONEN = [
 KWETSBAAR = {
     "Canis lupus", "Lutra lutra", "Bubo bubo", "Haliaeetus albicilla", "Pandion haliaetus",
     "Ciconia nigra", "Falco peregrinus", "Felis silvestris", "Vipera berus", "Coronella austriaca",
+    "Meles meles", "Martes martes", "Tyto alba", "Athene noctua", "Asio otus", "Asio flammeus", "Strix aluco",
+    "Botaurus stellaris", "Lacerta agilis", "Natrix helvetica", "Acipenser sturio", "Lyrurus tetrix",
+    "Accipiter gentilis", "Pernis apivorus", "Milvus milvus", "Dryocopus martius",
 }
 
 # Huisdieren / mensen / ontsnapte dieren die we nooit willen tonen
@@ -167,6 +194,12 @@ EXOOT_SOORTEN = {
     "Callosciurus prevostii", "Tamias striatus", "Tamias sibiricus", "Herpestes ichneumon", "Leptailurus serval",
     # amfibieën die hier niet in het wild voorkomen
     "Salamandra atra", "Salamandra corsica", "Hyla meridionalis", "Pelophylax perezi",
+    # vissen uit vijvers, aquaria en kwekerijen
+    "Carassius auratus", "Ctenopharyngodon idella", "Hypophthalmichthys molitrix", "Hypophthalmichthys nobilis",
+    "Lepomis gibbosus", "Pseudorasbora parva", "Oncorhynchus mykiss", "Umbra pygmaea", "Ameiurus nebulosus",
+    "Ameiurus melas", "Poecilia reticulata", "Cyprinus rubrofuscus", "Leuciscus idus", "Neogobius melanostomus",
+    "Ponticola kessleri", "Neogobius fluviatilis", "Proterorhinus semilunaris", "Acipenser baerii",
+    "Acipenser gueldenstaedtii", "Acipenser ruthenus", "Polyodon spathula",
     # uitgestorven
     "Coelodonta antiquitatis", "Mammuthus primigenius",
 }
@@ -443,6 +476,10 @@ def classify(info):
     if cls == "Amphibia":
         emoji = "🦎" if order == "Caudata" else "🐸"
         return {"emoji": emoji, "size": "herps", "sizeLabel": "Amfibie"}
+    if cls == "Elasmobranchii":
+        return {"emoji": "🦈", "size": "fish", "sizeLabel": "Haai of rog"}
+    if cls == "Actinopterygii":
+        return {"emoji": "🐟", "size": "fish", "sizeLabel": "Vis"}
     return {"emoji": "🐾", "size": "medium", "sizeLabel": "Natuurwaarneming"}
 
 
@@ -602,7 +639,7 @@ def handmatige_meldingen():
 SCI_NAAR_KEY = {}   # wetenschappelijke naam -> GBIF-soortnummer (voor het landelijke aantal)
 
 
-def process_tile(tile, class_keys, vaste_soorten, stats, nat_counts):
+def process_tile(tile, class_keys, vaste_soorten, stats, nat_counts, opvallende_soorten=None):
     records, seen = [], set()
     meta_by_name, meta_by_key = {}, {}
     inat_ids_in_gbif = set()
@@ -638,10 +675,29 @@ def process_tile(tile, class_keys, vaste_soorten, stats, nat_counts):
         except Exception as e:
             print(f"  Fout bij {meta['name']}: {e}")
 
+    # Opvallende (bekende, mooie) soorten: max. MAX_PER_OPVALLEND per tegel, tegelijk ophalen
+    opv = [(k, m) for k, m in (opvallende_soorten or {}).items() if k in counts and k not in vaste_soorten]
+
+    def opv_ophalen(km):
+        k, m = km
+        try:
+            return k, m, fetch_occurrences(tile, k, MAX_PER_OPVALLEND)
+        except Exception as e:
+            print(f"  Fout bij {m['name']}: {e}")
+            return k, m, []
+
+    with ThreadPoolExecutor(GBIF_THREADS) as pool:
+        for k, m, occs in pool.map(opv_ophalen, opv):
+            remember(k, m)
+            n0 = len(records)
+            add(build_records(occs, m, inat_ids_in_gbif))
+            stats["Opvallend"] = stats.get("Opvallend", 0) + (1 if len(records) > n0 else 0)
+    opv_keys = {k for k, _ in opv}
+
     # Automatisch: soorten die in heel Nederland weinig gezien worden
     if nat_counts:
         rare = {k: nat_counts.get(k, 0) for k in counts
-                if nat_counts.get(k, 0) <= NATIONAAL_VRIJ_ZELDZAAM_MAX and k not in vaste_soorten}
+                if nat_counts.get(k, 0) <= NATIONAAL_VRIJ_ZELDZAAM_MAX and k not in vaste_soorten and k not in opv_keys}
     else:  # landelijke telling mislukt: terugvallen op zeldzaamheid per tegel
         rare = {k: c for k, c in counts.items() if c <= ZELDZAAM_MAX and k not in vaste_soorten}
 
@@ -870,6 +926,23 @@ def main():
         except Exception as e:
             print(f"Fout bij {sp['name']}: {e}")
 
+    # Opvallende soorten (één keer opzoeken). Landelijk zeldzaam? Dan via de gewone zeldzaamheid.
+    opvallende_soorten = {}
+    for sci in OPVALLEND:
+        try:
+            key = match_key(sci)
+            if not key or key in vaste_soorten:
+                continue
+            if nat_counts and nat_counts.get(key, 0) <= NATIONAAL_VRIJ_ZELDZAAM_MAX:
+                continue
+            info = species_info(key)
+            meta = classify(info)
+            meta.update({"name": dutch_name(key, sci), "scientificName": sci, "rarity": "Opvallend"})
+            opvallende_soorten[key] = meta
+        except Exception as e:
+            print(f"Fout bij opvallende soort {sci}: {e}")
+    print(f"Opvallende soorten: {len(opvallende_soorten)}")
+
     # Tegels verwerken (met tijdsbewaking)
     per_tile = {}
     deadline = start + MAX_LOOPTIJD_MIN * 60
@@ -878,7 +951,7 @@ def main():
             print(f"Tijdslimiet bereikt: tegel {tile['id']} en verder houden hun vorige gegevens.")
             break
         t0 = time.time()
-        recs = process_tile(tile, class_keys, vaste_soorten, stats, nat_counts)
+        recs = process_tile(tile, class_keys, vaste_soorten, stats, nat_counts, opvallende_soorten)
         per_tile[tile["id"]] = recs
         print(f"[{i}/{len(tiles)}] tegel {tile['id']}: {len(recs)} waarnemingen ({time.time() - t0:.0f} s)")
 
