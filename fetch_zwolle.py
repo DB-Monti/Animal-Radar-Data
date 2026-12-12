@@ -87,6 +87,15 @@ DIERGROEPEN = {"Aves": 212, "Mammalia": 359, "Reptilia": 358, "Amphibia": 131,
                # andere namen voor vissenklassen in de GBIF-taxonomie (alleen als GBIF ze kent)
                "Actinopteri": None, "Teleostei": None, "Petromyzonti": None, "Hyperoartia": None}
 VISSEN_KLASSEN = {"Actinopterygii", "Actinopteri", "Teleostei", "Petromyzonti", "Hyperoartia"}
+REPTIEL_KLASSEN = {"Reptilia", "Squamata", "Lepidosauria", "Testudines", "Sauropsida"}
+
+# GBIF wijzigt soms zijn indeling. Daarom zoeken we de klasse ook op via een bekende soort:
+# zo vinden we altijd de juiste groep, hoe GBIF die ook noemt.
+KLASSE_VIA_SOORT = {
+    "Vipera berus": "reptiel", "Lacerta agilis": "reptiel", "Natrix helvetica": "reptiel",
+    "Emys orbicularis": "reptiel", "Esox lucius": "vis", "Salmo salar": "vis", "Gasterosteus aculeatus": "vis",
+}
+GELDIGE_KLASSEN = set(DIERGROEPEN)   # wordt bij de start aangevuld
 
 # Bekende, mooie soorten die niet zeldzaam zijn maar wel leuk om te zien.
 # Ze krijgen het label "Opvallend" en maximaal MAX_PER_OPVALLEND waarnemingen per tegel.
@@ -521,7 +530,7 @@ def classify(info):
         if family == "Mustelidae":
             return {"emoji": "🦡", "size": "medium", "sizeLabel": "Middelgroot zoogdier"}
         return {"emoji": "🐾", "size": "medium", "sizeLabel": "Zoogdier"}
-    if cls == "Reptilia":
+    if cls in REPTIEL_KLASSEN:
         if family in SLANG_FAMILIES:
             emoji = "🐍"
         elif order == "Testudines":
@@ -776,7 +785,7 @@ def process_tile(tile, class_keys, vaste_soorten, stats, nat_counts, opvallende_
             sci = info.get("canonicalName") or info.get("scientificName") or ""
             if is_excluded(sci) or info.get("rank") not in (None, "SPECIES"):
                 continue
-            if info.get("class") not in DIERGROEPEN:  # alleen vogels, zoogdieren, reptielen, amfibieën
+            if info.get("class") not in GELDIGE_KLASSEN:  # alleen vogels, zoogdieren, reptielen, amfibieën, vissen
                 continue
             if is_exoot(info, sci):
                 stats["exoten"] += 1
@@ -847,7 +856,7 @@ def process_tile(tile, class_keys, vaste_soorten, stats, nat_counts, opvallende_
                     elif key in counts:
                         continue  # gewone soort in deze omgeving
                     info = species_info(key)
-                    if info.get("class") not in DIERGROEPEN or is_exoot(info, sci):
+                    if info.get("class") not in GELDIGE_KLASSEN or is_exoot(info, sci):
                         continue
                     common = str(taxon.get("preferred_common_name") or "").strip()
                     meta = classify(info)
@@ -968,6 +977,22 @@ def main():
             class_keys.append(key)
         diag_klassen[cls_name] = {"key": key, "waarnemingen_nl": aantal}
         print(f"Diergroep {cls_name}: {key} ({aantal} waarnemingen in NL)")
+
+    # Klassen via bekende soorten (vangnet als GBIF de groepen anders noemt)
+    for sci, soort in KLASSE_VIA_SOORT.items():
+        try:
+            k = match_key(sci)
+            info = species_info(k) if k else {}
+            ck, cn = info.get("classKey"), info.get("class")
+            if ck and cn:
+                (REPTIEL_KLASSEN if soort == "reptiel" else VISSEN_KLASSEN).add(cn)
+                GELDIGE_KLASSEN.add(cn)
+                if ck not in class_keys:
+                    class_keys.append(ck)
+                diag_klassen.setdefault(f"{cn} (via {sci})", {"key": ck})
+                print(f"Klasse via {sci}: {cn} ({ck})")
+        except Exception as e:
+            print(f"Klasse via {sci} niet gevonden: {e}")
 
     # Landelijke tellingen (één keer, voor de zeldzaamheid)
     try:
