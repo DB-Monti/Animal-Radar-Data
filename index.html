@@ -4,7 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Animal Radar | Bijzondere dieren in Nederland op de kaart</title>
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebSite","name":"Animal Radar","alternateName":"AnimalRadar.nl",
+     "url":"https://animalradar.nl/","inLanguage":"nl-NL",
+     "description":"Bijzondere en zeldzame dierwaarnemingen in heel Nederland op de kaart, met foto's, weetjes en een kinderversie."}
+    </script>
     <meta name="description" content="Zeldzame en bijzondere dierwaarnemingen in heel Nederland op de kaart: wolven, zeearenden, otters, bevers en meer.">
+    <link rel="canonical" href="https://animalradar.nl/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Animal Radar">
+    <meta property="og:locale" content="nl_NL">
+    <meta property="og:title" content="Animal Radar | Bijzondere dieren in Nederland op de kaart">
+    <meta property="og:description" content="Zeldzame en bijzondere dierwaarnemingen in heel Nederland op de kaart: wolven, zeearenden, otters, bevers en meer.">
+    <meta property="og:url" content="https://animalradar.nl/">
+    <meta property="og:image" content="https://animalradar.nl/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <!-- Web-app (PWA) -->
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#020617">
@@ -208,6 +224,26 @@
     </main>
 
     <!-- Footer met Contact & Bronnen -->
+    <!-- Over deze kaart (ook voor zoekmachines) -->
+    <section class="max-w-7xl w-full mx-auto px-4 mt-6">
+        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-5 text-sm text-slate-400 leading-relaxed">
+            <h2 class="text-base font-bold text-white mb-2">Bijzondere dieren in Nederland, dicht bij jou</h2>
+            <p>Animal Radar zet de zeldzame en bijzondere dierwaarnemingen van heel Nederland op één kaart: van de wolf op de Veluwe en de otter in de Weerribben tot de zeearend boven de Oostvaardersplassen, walvissen voor de kust en zeldzame trekvogels. De gegevens komen uit openbare natuurdatabanken en worden elke nacht bijgewerkt. Van kwetsbare soorten tonen we de plek nooit precies.</p>
+            <p class="mt-3 text-xs">
+                Populaire soorten:
+                <a href="soorten/wolf.html" class="text-emerald-400 hover:underline">wolf</a> ·
+                <a href="soorten/otter.html" class="text-emerald-400 hover:underline">otter</a> ·
+                <a href="soorten/zeearend.html" class="text-emerald-400 hover:underline">zeearend</a> ·
+                <a href="soorten/bever.html" class="text-emerald-400 hover:underline">bever</a> ·
+                <a href="soorten/kraanvogel.html" class="text-emerald-400 hover:underline">kraanvogel</a> ·
+                <a href="soorten/visarend.html" class="text-emerald-400 hover:underline">visarend</a> ·
+                <a href="soorten/oehoe.html" class="text-emerald-400 hover:underline">oehoe</a> ·
+                <a href="soorten/zwarte-ooievaar.html" class="text-emerald-400 hover:underline">zwarte ooievaar</a> ·
+                <a href="soorten/" class="text-emerald-400 hover:underline font-semibold">alle soorten →</a>
+            </p>
+        </div>
+    </section>
+
     <footer class="max-w-7xl w-full mx-auto px-4 py-8 border-t border-slate-800/80 flex flex-col md:flex-row justify-between items-center gap-6 mt-4">
         <div class="text-xs text-slate-500 font-medium text-center md:text-left">
             &copy; 2026 AnimalRadar.nl — Alle rechten voorbehouden. <button onclick="installApp()" class="install-link underline decoration-slate-700 underline-offset-4 hover:text-emerald-400 cursor-pointer">📲 App installeren</button> · <a href="soorten/" class="underline decoration-slate-700 underline-offset-4 hover:text-emerald-400">Alle soorten</a> · <a href="over.html" class="underline decoration-slate-700 underline-offset-4 hover:text-emerald-400">Over Animal Radar</a> · <a href="privacy.html" class="underline decoration-slate-700 underline-offset-4 hover:text-emerald-400">Privacy</a> <span id="data-updated"></span>

@@ -165,7 +165,9 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 
 
 def kop(titel, beschrijving, pad, foto=None, prefix="../"):
-    og_img = f'\n    <meta property="og:image" content="{esc(foto)}">' if foto else ""
+    og_img = (f'\n    <meta property="og:image" content="{esc(foto or SITE + "/og-image.png")}">'
+              '\n    <meta name="twitter:card" content="summary_large_image">'
+              '\n    <meta property="og:site_name" content="Animal Radar">')
     return f"""<!DOCTYPE html>
 <html lang="nl">
 <head>
