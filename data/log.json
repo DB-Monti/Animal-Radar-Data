@@ -1,0 +1,162 @@
+{
+ "generated": "2026-12-12T09:48:41+00:00",
+ "minuten": 109.9,
+ "diergroepen": {
+  "Aves": {
+   "key": 212,
+   "waarnemingen_nl": 11045698
+  },
+  "Mammalia": {
+   "key": 359,
+   "waarnemingen_nl": 422583
+  },
+  "Reptilia": {
+   "key": 358,
+   "waarnemingen_nl": 0
+  },
+  "Amphibia": {
+   "key": 131,
+   "waarnemingen_nl": 147502
+  },
+  "Actinopterygii": {
+   "key": 204,
+   "waarnemingen_nl": 0
+  },
+  "Elasmobranchii": {
+   "key": 121,
+   "waarnemingen_nl": 4207
+  },
+  "Actinopteri": {
+   "key": null,
+   "waarnemingen_nl": null
+  },
+  "Teleostei": {
+   "key": null,
+   "waarnemingen_nl": null
+  },
+  "Petromyzonti": {
+   "key": 11881065,
+   "waarnemingen_nl": 734
+  },
+  "Hyperoartia": {
+   "key": null,
+   "waarnemingen_nl": null
+  }
+ },
+ "landelijk_geteld": 722,
+ "opvallende_soorten": 45,
+ "mislukte_verzoeken": 57,
+ "waarnemingen_per_groep": {
+  "herps": 1013,
+  "birds": 15187,
+  "large": 783,
+  "medium": 4246,
+  "fish": 521,
+  "wolf": 105
+ },
+ "tegels": {
+  "r0c0": {
+   "fouten": 0,
+   "gehouden": false,
+   "aantal": 3
+  },
+  "r0c2": {
+   "fouten": 0,
+   "gehouden": false,
+   "aantal": 714
+  },
+  "r0c3": {
+   "fouten": 0,
+   "gehouden": false,
+   "aantal": 1349
+  },
+  "r1c0": {
+   "fouten": 0,
+   "gehouden": false,
+   "aantal": 1776
+  },
+  "r1c1": {
+   "fouten": 4,
+   "gehouden": false,
+   "aantal": 1080
+  },
+  "r1c2": {
+   "fouten": 3,
+   "gehouden": false,
+   "aantal": 1165
+  },
+  "r1c3": {
+   "fouten": 2,
+   "gehouden": false,
+   "aantal": 1177
+  },
+  "r2c0": {
+   "fouten": 4,
+   "gehouden": false,
+   "aantal": 1271
+  },
+  "r2c1": {
+   "fouten": 6,
+   "gehouden": false,
+   "aantal": 2166
+  },
+  "r2c2": {
+   "fouten": 5,
+   "gehouden": false,
+   "aantal": 1419
+  },
+  "r2c3": {
+   "fouten": 5,
+   "gehouden": false,
+   "aantal": 1403
+  },
+  "r2c4": {
+   "fouten": 2,
+   "gehouden": false,
+   "aantal": 743
+  },
+  "r3c0": {
+   "fouten": 0,
+   "gehouden": false,
+   "aantal": 8
+  },
+  "r3c1": {
+   "fouten": 7,
+   "gehouden": false,
+   "aantal": 1993
+  },
+  "r3c2": {
+   "fouten": 6,
+   "gehouden": false,
+   "aantal": 1454
+  },
+  "r3c3": {
+   "fouten": 4,
+   "gehouden": false,
+   "aantal": 1413
+  },
+  "r3c4": {
+   "fouten": 3,
+   "gehouden": false,
+   "aantal": 992
+  },
+  "r4c0": {
+   "fouten": 0,
+   "gehouden": false,
+   "aantal": 2
+  },
+  "r4c1": {
+   "fouten": 6,
+   "gehouden": false,
+   "aantal": 1727
+  }
+ },
+ "stats": {
+  "Zeer Zeldzaam": 252,
+  "Zeldzaam": 339,
+  "Vrij Zeldzaam": 548,
+  "iNaturalist": 716,
+  "exoten": 548,
+  "Opvallend": 644
+ }
+}
