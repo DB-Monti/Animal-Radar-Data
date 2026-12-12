@@ -73,6 +73,13 @@ def lees_weetjes():
         return {}
 
 
+def nette_plek(p):
+    """'3417 MR Montfoort, Netherlands' -> 'Montfoort'"""
+    p = re.sub(r"\b\d{4}\s?[A-Z]{2}\b", "", str(p or ""))
+    delen = [d.strip() for d in p.split(",") if d.strip() and d.strip().lower() not in ("netherlands", "nederland", "the netherlands")]
+    return ", ".join(delen) or "Nederland"
+
+
 def datum_nl(iso):
     try:
         d = date.fromisoformat(iso[:10])
@@ -211,7 +218,7 @@ def soortpagina(sp, alle, fotos, weetjes, bijgewerkt, vandaag):
     laatste = recs[0] if recs else None
     per_maand = collections.Counter(int(r["seenAt"][5:7]) for r in recs if len(r.get("seenAt", "")) >= 7)
     top_maand = per_maand.most_common(1)[0][0] if per_maand else None
-    plekken = collections.Counter(r.get("place") for r in recs if r.get("place")).most_common(3)
+    plekken = collections.Counter(nette_plek(r.get("place")) for r in recs if r.get("place")).most_common(3)
     foto = fotos.get(sci) or {}
     is_wolf = sci == "Canis lupus"
     beschermd = any(r.get("protected") for r in recs)
@@ -224,7 +231,7 @@ def soortpagina(sp, alle, fotos, weetjes, bijgewerkt, vandaag):
     zin[0] += "."
     if laatste:
         zin.append(f"De laatste waarneming in onze gegevens is van {datum_nl(laatste['seenAt'])}"
-                   f"{' in ' + laatste['place'] if laatste.get('place') else ''}.")
+                   f"{' in ' + nette_plek(laatste['place']) if laatste.get('place') else ''}.")
     if top_maand and n >= 5:
         zin.append(f"De {naam.lower()} wordt het vaakst gezien in {MAANDEN_LANG[top_maand - 1]}.")
     if plekken and n >= 3:
@@ -278,7 +285,7 @@ def soortpagina(sp, alle, fotos, weetjes, bijgewerkt, vandaag):
     for r in recs[:LAATSTE_N]:
         bron = r.get("src", "")
         link = f' · <a href="{esc(r["url"])}" target="_blank" rel="noopener">{esc(bron)}</a>' if r.get("url") else (f" · {esc(bron)}" if bron else "")
-        out.append(f'            <tr><td>{esc(datum_nl(r.get("seenAt", "")))}</td><td>{esc(r.get("place") or "Nederland")}{link}</td></tr>\n')
+        out.append(f'            <tr><td>{esc(datum_nl(r.get("seenAt", "")))}</td><td>{esc(nette_plek(r.get("place")))}{link}</td></tr>\n')
     out.append('        </table>\n')
     if beschermd:
         out.append('        <p class="let">🔒 Om de dieren te beschermen tonen we van deze soort geen exacte locaties.</p>\n')
@@ -367,6 +374,43 @@ def main():
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
         f.write(overzicht(alle, bijgewerkt, len(recs)))
     nieuw.add("index.html")
+    # "Bijzonder deze maand": de opvallendste recente waarnemingen, één per soort
+    try:
+        soortinfo = json.load(open(os.path.join(DATA, "species.json"), encoding="utf-8"))
+    except Exception:
+        soortinfo = {}
+    rang = {"Zeer Zeldzaam": 0, "Zeldzaam": 1, "Vrij Zeldzaam": 2}
+
+    def dagen(r):
+        try:
+            return (vandaag - date.fromisoformat(r["seenAt"][:10])).days
+        except Exception:
+            return 99999
+
+    hoogtepunten = []
+    for venster in (30, 60, 120):
+        kandidaten = []
+        for sp in alle:
+            recent = [r for r in sp["recs"] if dagen(r) <= venster]
+            if not recent:
+                continue
+            r = max(recent, key=lambda x: x.get("seenAt", ""))
+            nat = soortinfo.get(sp["sci"], {}).get("nat", 0) or 0
+            kandidaten.append((rang.get(r.get("rarity"), 3), nat, -len(recent), sp, r, len(recent)))
+        kandidaten.sort(key=lambda k: (k[0], k[1] if k[1] else 99999, k[2]))
+        if len(kandidaten) >= 6 or venster == 120:
+            for _, nat, _, sp, r, n in kandidaten[:10]:
+                foto = fotos.get(sp["sci"]) or {}
+                hoogtepunten.append({
+                    "name": sp["name"], "sci": sp["sci"], "emoji": sp["emoji"], "slug": sp["slug"],
+                    "rarity": r.get("rarity"), "date": r.get("seenAt", "")[:10], "place": nette_plek(r.get("place")),
+                    "lat": r.get("lat"), "lng": r.get("lng"), "count": n,
+                    "photo": foto.get("url", "").replace("/medium.", "/small.") if foto.get("url") else "",
+                })
+            break
+    with open(os.path.join(OUT, "highlights.json"), "w", encoding="utf-8") as f:
+        json.dump({"days": venster, "items": hoogtepunten}, f, ensure_ascii=False, separators=(",", ":"))
+
     with open(os.path.join(OUT, "slugs.json"), "w", encoding="utf-8") as f:     # voor links vanaf de kaart
         json.dump({s["sci"]: s["slug"] for s in alle}, f, ensure_ascii=False, separators=(",", ":"))
     for oud in glob.glob(os.path.join(OUT, "*.html")):          # soorten die niet meer voorkomen opruimen

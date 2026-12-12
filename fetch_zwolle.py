@@ -159,9 +159,14 @@ EXOOT_SOORTEN = {
     "Grus japonensis", "Grus canadensis", "Ardeola grayii", "Threskiornis aethiopicus",
     "Anthropoides virgo", "Parabuteo unicinctus", "Dacelo novaeguineae", "Sinosuthora webbiana",
     "Serinus canaria", "Leiothrix lutea", "Garrulax canorus", "Acridotheres tristis", "Lamprotornis superbus",
+    "Bubo bengalensis", "Grus vipio", "Balearica regulorum", "Balearica pavonina",
+    "Urocissa erythroryncha", "Cyanopica cyanus", "Zosterops japonicus", "Sturnus vulgaris domesticus",
     # zoogdieren
     "Tamiops swinhoei", "Tamiasciurus hudsonicus", "Sciurus carolinensis", "Muntiacus reevesi",
     "Callosciurus erythraeus", "Callosciurus finlaysonii", "Myocastor coypus", "Neovison vison",
+    "Callosciurus prevostii", "Tamias striatus", "Tamias sibiricus", "Herpestes ichneumon", "Leptailurus serval",
+    # amfibieën die hier niet in het wild voorkomen
+    "Salamandra atra", "Salamandra corsica", "Hyla meridionalis", "Pelophylax perezi",
     # uitgestorven
     "Coelodonta antiquitatis", "Mammuthus primigenius",
 }
@@ -446,6 +451,8 @@ def is_excluded(name):
     if not n:
         return False
     if " x " in f" {n.lower()} " or "×" in n:  # kruisingen
+        return True
+    if n.lower().endswith((" spec", " spec.", " sp", " sp.")):  # alleen geslacht bekend
         return True
     if any(n.startswith(x) for x in UITSLUITEN):
         return True

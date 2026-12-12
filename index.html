@@ -171,6 +171,15 @@
             </div>
         </section>
 
+        <!-- Bijzonder deze maand -->
+        <section id="highlights" class="hidden">
+            <div class="flex items-baseline justify-between gap-2 mb-2 px-1">
+                <h2 class="text-sm font-bold text-white flex items-center gap-1.5">✨ <span id="hl-title">Bijzonder deze maand</span></h2>
+                <a href="soorten/" class="text-[11px] text-emerald-400 hover:text-emerald-300 font-semibold shrink-0">Alle soorten →</a>
+            </div>
+            <div id="hl-list" class="flex gap-2.5 overflow-x-auto pb-2 snap-x" style="scrollbar-width:thin"></div>
+        </section>
+
         <!-- Kaart (Links) + Lijst (Rechts) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             <div class="lg:col-span-7 xl:col-span-8 flex flex-col gap-3">
@@ -880,6 +889,40 @@
             }
         }
 
+        // ------------------------------------------------------------------
+        // Bijzonder deze maand (soorten/highlights.json, elke nacht gemaakt)
+        // ------------------------------------------------------------------
+        async function loadHighlights() {
+            let d;
+            try { d = await (await fetch('soorten/highlights.json', { cache: 'no-cache' })).json(); } catch (e) { return; }
+            const items = (d && d.items) || [];
+            if (!items.length) return;
+            document.getElementById('hl-title').textContent =
+                d.days <= 30 ? 'Bijzonder deze maand' : d.days <= 60 ? 'Bijzonder, de laatste 2 maanden' : 'Bijzonder, de laatste maanden';
+            const badge = r => r === 'Zeer Zeldzaam' ? 'text-amber-300' : r === 'Zeldzaam' ? 'text-violet-300' : 'text-sky-300';
+            const fmt = iso => { const t = new Date(iso); return isNaN(t) ? iso : t.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }); };
+            document.getElementById('hl-list').innerHTML = items.map((h, i) => `
+                <button data-i="${i}" class="hl-card snap-start shrink-0 w-40 text-left bg-slate-900 border border-slate-800 hover:border-emerald-500/60 rounded-xl overflow-hidden transition cursor-pointer">
+                    <div class="h-24 bg-slate-800 flex items-center justify-center text-4xl overflow-hidden">
+                        ${h.photo ? `<img src="${esc(h.photo)}" alt="${esc(h.name)}" loading="lazy" class="w-full h-full object-cover">` : esc(h.emoji)}
+                    </div>
+                    <div class="p-2.5">
+                        <div class="text-sm font-bold text-white leading-tight truncate">${esc(h.emoji)} ${esc(h.name)}</div>
+                        <div class="text-[10px] font-bold uppercase tracking-wide ${badge(h.rarity)} mt-0.5">${esc(h.rarity || '')}</div>
+                        <div class="text-[11px] text-slate-400 mt-1 truncate">${esc(fmt(h.date))} · ${esc(h.place)}</div>
+                    </div>
+                </button>`).join('');
+            document.querySelectorAll('.hl-card').forEach(btn => btn.addEventListener('click', async () => {
+                const h = items[+btn.dataset.i];
+                if (window.goatcounter?.count) window.goatcounter.count({ path: 'hoogtepunt-' + h.slug, title: 'Hoogtepunt: ' + h.name, event: true });
+                const e = speciesIndex[h.sci];
+                await selectSpecies({ key: h.sci, name: h.name, emoji: h.emoji, total: 0 });
+                if (!e && map && h.lat) map.setView([h.lat, h.lng], 10);
+                document.getElementById('map')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }));
+            document.getElementById('highlights').classList.remove('hidden');
+        }
+
         // Link naar de soortpagina (soorten/<naam>.html) onder de detailkaart
         let speciesSlugs = null;
         async function speciesPageLink(item) {
@@ -1279,6 +1322,7 @@
                 await Promise.all([loadIndex(), loadPhotos(), loadSpeciesIndex()]);
                 await loadAroundHome();
                 loadInView();
+                loadHighlights();
                 // Link vanaf een soortpagina: index.html?soort=Canis+lupus
                 const soort = new URLSearchParams(location.search).get('soort');
                 if (soort && speciesIndex[soort]) {
