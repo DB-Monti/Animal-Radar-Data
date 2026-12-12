@@ -83,30 +83,80 @@ GBIF_THREADS = 8
 
 # Diergroepen die meedoen (wetenschappelijke naam -> GBIF-key als terugval)
 DIERGROEPEN = {"Aves": 212, "Mammalia": 359, "Reptilia": 358, "Amphibia": 131,
-               "Actinopterygii": 204, "Elasmobranchii": 121}   # + beenvissen en haaien/roggen
+               "Actinopterygii": 204, "Elasmobranchii": 121,      # beenvissen, haaien en roggen
+               # andere namen voor vissenklassen in de GBIF-taxonomie (alleen als GBIF ze kent)
+               "Actinopteri": None, "Teleostei": None, "Petromyzonti": None, "Hyperoartia": None}
+VISSEN_KLASSEN = {"Actinopterygii", "Actinopteri", "Teleostei", "Petromyzonti", "Hyperoartia"}
 
 # Bekende, mooie soorten die niet zeldzaam zijn maar wel leuk om te zien.
 # Ze krijgen het label "Opvallend" en maximaal MAX_PER_OPVALLEND waarnemingen per tegel.
 # (Is zo'n soort landelijk toch zeldzaam, dan krijgt hij gewoon het zeldzaamheidslabel.)
 MAX_PER_OPVALLEND = 10
-OPVALLEND = [
-    # vogels
-    "Alcedo atthis", "Platalea leucorodia", "Ardea alba", "Ciconia ciconia", "Botaurus stellaris",
-    "Tyto alba", "Strix aluco", "Asio otus", "Athene noctua", "Asio flammeus",
-    "Accipiter gentilis", "Pernis apivorus", "Circus aeruginosus", "Circus cyaneus", "Falco subbuteo",
-    "Milvus milvus", "Oriolus oriolus", "Dryocopus martius", "Picus viridis", "Luscinia megarhynchos",
-    "Luscinia svecica", "Panurus biarmicus", "Recurvirostra avosetta", "Limosa limosa", "Numenius arquata",
-    "Cygnus columbianus", "Branta leucopsis", "Mergellus albellus", "Cinclus cinclus", "Lanius collurio",
-    # zoogdieren
-    "Meles meles", "Martes martes", "Martes foina", "Mustela erminea", "Mustela nivalis", "Sciurus vulgaris",
-    "Erinaceus europaeus", "Capreolus capreolus", "Vulpes vulpes", "Lepus europaeus", "Dama dama",
-    "Phoca vitulina", "Halichoerus grypus", "Phocoena phocoena",
-    # reptielen en amfibieën
-    "Vipera berus", "Natrix helvetica", "Lacerta agilis", "Zootoca vivipara", "Anguis fragilis",
-    "Triturus cristatus", "Hyla arborea", "Epidalea calamita",
-    # vissen
-    "Salmo salar", "Salmo trutta", "Hippocampus hippocampus", "Hippocampus guttulatus", "Esox lucius",
-]
+OPVALLEND = {
+    "Alcedo atthis": "IJsvogel",
+    "Platalea leucorodia": "Lepelaar",
+    "Ardea alba": "Grote zilverreiger",
+    "Ciconia ciconia": "Ooievaar",
+    "Botaurus stellaris": "Roerdomp",
+    "Tyto alba": "Kerkuil",
+    "Strix aluco": "Bosuil",
+    "Asio otus": "Ransuil",
+    "Athene noctua": "Steenuil",
+    "Asio flammeus": "Velduil",
+    "Accipiter gentilis": "Havik",
+    "Pernis apivorus": "Wespendief",
+    "Circus aeruginosus": "Bruine kiekendief",
+    "Circus cyaneus": "Blauwe kiekendief",
+    "Falco subbuteo": "Boomvalk",
+    "Milvus milvus": "Rode wouw",
+    "Oriolus oriolus": "Wielewaal",
+    "Dryocopus martius": "Zwarte specht",
+    "Picus viridis": "Groene specht",
+    "Luscinia megarhynchos": "Nachtegaal",
+    "Luscinia svecica": "Blauwborst",
+    "Panurus biarmicus": "Baardman",
+    "Recurvirostra avosetta": "Kluut",
+    "Limosa limosa": "Grutto",
+    "Numenius arquata": "Wulp",
+    "Cygnus columbianus": "Kleine zwaan",
+    "Branta leucopsis": "Brandgans",
+    "Mergellus albellus": "Nonnetje",
+    "Cinclus cinclus": "Waterspreeuw",
+    "Lanius collurio": "Grauwe klauwier",
+    "Meles meles": "Das",
+    "Martes martes": "Boommarter",
+    "Martes foina": "Steenmarter",
+    "Mustela erminea": "Hermelijn",
+    "Mustela nivalis": "Wezel",
+    "Raja brachyura": "Blonde rog",
+    "Martes foina": "Steenmarter",
+    "Mustela erminea": "Hermelijn",
+    "Ciconia ciconia": "Ooievaar",
+    "Botaurus stellaris": "Roerdomp",
+    "Panurus biarmicus": "Baardman",
+    "Sciurus vulgaris": "Eekhoorn",
+    "Erinaceus europaeus": "Egel",
+    "Capreolus capreolus": "Ree",
+    "Vulpes vulpes": "Vos",
+    "Lepus europaeus": "Haas",
+    "Dama dama": "Damhert",
+    "Phoca vitulina": "Gewone zeehond",
+    "Halichoerus grypus": "Grijze zeehond",
+    "Phocoena phocoena": "Bruinvis",
+    "Vipera berus": "Adder",
+    "Natrix helvetica": "Ringslang",
+    "Lacerta agilis": "Zandhagedis",
+    "Zootoca vivipara": "Levendbarende hagedis",
+    "Anguis fragilis": "Hazelworm",
+    "Triturus cristatus": "Kamsalamander",
+    "Hyla arborea": "Boomkikker",
+    "Epidalea calamita": "Rugstreeppad",
+    "Salmo salar": "Zalm",
+    "Salmo trutta": "Zeeforel",
+    "Hippocampus hippocampus": "Kortsnuitzeepaardje",
+    "Hippocampus guttulatus": "Langsnuitzeepaardje",
+    "Esox lucius": "Snoek",
+}
 
 # Soorten die altijd getoond worden, met vaste naam/zeldzaamheid
 ALTIJD_TONEN = [
@@ -200,6 +250,7 @@ EXOOT_SOORTEN = {
     "Ameiurus melas", "Poecilia reticulata", "Cyprinus rubrofuscus", "Leuciscus idus", "Neogobius melanostomus",
     "Ponticola kessleri", "Neogobius fluviatilis", "Proterorhinus semilunaris", "Acipenser baerii",
     "Acipenser gueldenstaedtii", "Acipenser ruthenus", "Polyodon spathula",
+    "Carcharodon carcharias",   # witte haai: komt hier niet voor (foute of museummelding)
     # uitgestorven
     "Coelodonta antiquitatis", "Mammuthus primigenius",
 }
@@ -478,7 +529,7 @@ def classify(info):
         return {"emoji": emoji, "size": "herps", "sizeLabel": "Amfibie"}
     if cls == "Elasmobranchii":
         return {"emoji": "🦈", "size": "fish", "sizeLabel": "Haai of rog"}
-    if cls == "Actinopterygii":
+    if cls in VISSEN_KLASSEN:
         return {"emoji": "🐟", "size": "fish", "sizeLabel": "Vis"}
     return {"emoji": "🐾", "size": "medium", "sizeLabel": "Natuurwaarneming"}
 
@@ -897,9 +948,12 @@ def main():
     class_keys = []
     for cls_name, fallback in DIERGROEPEN.items():
         try:
-            class_keys.append(match_key(cls_name, "CLASS") or fallback)
+            key = match_key(cls_name, "CLASS") or fallback
         except Exception:
-            class_keys.append(fallback)
+            key = fallback
+        if key and key not in class_keys:
+            class_keys.append(key)
+        print(f"Diergroep {cls_name}: {key}")
 
     # Landelijke tellingen (één keer, voor de zeldzaamheid)
     try:
@@ -928,7 +982,7 @@ def main():
 
     # Opvallende soorten (één keer opzoeken). Landelijk zeldzaam? Dan via de gewone zeldzaamheid.
     opvallende_soorten = {}
-    for sci in OPVALLEND:
+    for sci, naam in OPVALLEND.items():
         try:
             key = match_key(sci)
             if not key or key in vaste_soorten:
@@ -937,7 +991,7 @@ def main():
                 continue
             info = species_info(key)
             meta = classify(info)
-            meta.update({"name": dutch_name(key, sci), "scientificName": sci, "rarity": "Opvallend"})
+            meta.update({"name": naam, "scientificName": sci, "rarity": "Opvallend"})
             opvallende_soorten[key] = meta
         except Exception as e:
             print(f"Fout bij opvallende soort {sci}: {e}")
