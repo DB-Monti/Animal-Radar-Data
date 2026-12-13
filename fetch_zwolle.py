@@ -139,6 +139,8 @@ OPVALLEND = {
     "Mustela erminea": "Hermelijn",
     "Mustela nivalis": "Wezel",
     "Raja brachyura": "Blonde rog",
+    "Lampetra planeri": "Beekprik",
+    "Lampetra fluviatilis": "Rivierprik",
     "Martes foina": "Steenmarter",
     "Mustela erminea": "Hermelijn",
     "Ciconia ciconia": "Ooievaar",
@@ -692,7 +694,7 @@ def build_inat_record(obs, meta):
     parts = [p for p in (nette_plek_deel(p) for p in str(obs.get("place_guess") or "").split(",")) if p]
     if protected:
         lat, lng = round(float(lat), 2), round(float(lng), 2)
-        place = parts[-2] if len(parts) >= 2 else "Nederland"
+        place = parts[-1] if parts else "Nederland"   # landnaam is al weggehaald: laatste deel = provincie of plaats
     else:
         lat, lng = round(float(lat), 4), round(float(lng), 4)
         place = ", ".join(parts[:2]) if parts else "Nederland"
@@ -882,7 +884,7 @@ def process_tile(tile, class_keys, vaste_soorten, stats, nat_counts, opvallende_
                     common = str(taxon.get("preferred_common_name") or "").strip()
                     meta = classify(info)
                     meta.update({
-                        "name": nette_naam(common) if common else dutch_name(key, sci),
+                        "name": NAAM_CORRECTIES.get(sci) or (nette_naam(common) if common else dutch_name(key, sci)),
                         "scientificName": sci,
                         "rarity": nationale_zeldzaamheid(nat_counts.get(key, 0)) if nat_counts else "Zeer Zeldzaam",
                     })
