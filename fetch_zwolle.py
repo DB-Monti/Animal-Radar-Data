@@ -31,6 +31,7 @@ import collections
 import json
 import os
 import random
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 import urllib.request
@@ -253,6 +254,11 @@ EXOOT_SOORTEN = {
     "Callosciurus prevostii", "Tamias striatus", "Tamias sibiricus", "Herpestes ichneumon", "Leptailurus serval",
     # amfibieën die hier niet in het wild voorkomen
     "Salamandra atra", "Salamandra corsica", "Hyla meridionalis", "Pelophylax perezi",
+    "Hyla orientalis", "Hyla intermedia", "Triturus carnifex", "Triturus marmoratus", "Podarcis siculus",
+    # reptielen uit terraria
+    "Graptemys pseudogeographica", "Trachemys scripta", "Pseudemys concinna", "Pseudemys nelsoni",
+    "Pantherophis guttatus", "Elaphe schrenckii", "Tarentola mauritanica", "Python regius",
+    "Testudo hermanni", "Testudo graeca", "Chelydra serpentina", "Macrochelys temminckii",
     # vissen uit vijvers, aquaria en kwekerijen
     "Carassius auratus", "Ctenopharyngodon idella", "Hypophthalmichthys molitrix", "Hypophthalmichthys nobilis",
     "Lepomis gibbosus", "Pseudorasbora parva", "Oncorhynchus mykiss", "Umbra pygmaea", "Ameiurus nebulosus",
@@ -398,21 +404,35 @@ def nette_naam(n):
     return n[:1].upper() + n[1:]
 
 
-def national_counts(class_keys):
-    """Aantal waarnemingen per soort in heel Nederland (via GBIF facets)."""
-    counts, offset, page = {}, 0, 1000
+VIS_TAXA = []        # GBIF-groepen voor vissen die niet als klasse werken (via taxonKey)
+VIS_SOORTEN = set()  # soortnummers die bij die vissengroepen horen
+
+
+def _facet_counts(basis, veld, keys, page, max_offset=20000, vis=False):
+    counts, offset = {}, 0
+    if not keys:
+        return counts
     while True:
-        params = dict(BASIS_FILTERS)
-        params.update({"classKey": class_keys, "limit": 0, "facet": "speciesKey",
+        params = dict(basis)
+        params.update({veld: keys, "limit": 0, "facet": "speciesKey",
                        "facetLimit": page, "facetOffset": offset})
         d = gbif_get("occurrence/search", params)
         facets = d.get("facets") or []
         rows = facets[0].get("counts", []) if facets else []
         for r in rows:
             counts[int(r["name"])] = int(r["count"])
-        if len(rows) < page or offset > 20000:
+            if vis:
+                VIS_SOORTEN.add(int(r["name"]))
+        if len(rows) < page or offset > max_offset:
             break
         offset += page
+    return counts
+
+
+def national_counts(class_keys):
+    """Aantal waarnemingen per soort in heel Nederland (via GBIF facets)."""
+    counts = _facet_counts(BASIS_FILTERS, "classKey", class_keys, 1000)
+    counts.update(_facet_counts(BASIS_FILTERS, "taxonKey", VIS_TAXA, 1000, vis=True))
     return counts
 
 
@@ -426,19 +446,8 @@ def nationale_zeldzaamheid(count):
 
 def species_counts(tile, class_keys):
     """Aantal waarnemingen per soort in een tegel (via GBIF facets)."""
-    counts, offset, page = {}, 0, 500
-    while True:
-        params = tile_filters(tile)
-        params.update({"classKey": class_keys, "limit": 0, "facet": "speciesKey",
-                       "facetLimit": page, "facetOffset": offset})
-        d = gbif_get("occurrence/search", params)
-        facets = d.get("facets") or []
-        rows = facets[0].get("counts", []) if facets else []
-        for r in rows:
-            counts[int(r["name"])] = int(r["count"])
-        if len(rows) < page:
-            break
-        offset += page
+    counts = _facet_counts(tile_filters(tile), "classKey", class_keys, 500, max_offset=10**9)
+    counts.update(_facet_counts(tile_filters(tile), "taxonKey", VIS_TAXA, 500, max_offset=10**9, vis=True))
     return counts
 
 
@@ -492,7 +501,6 @@ NAAM_CORRECTIES = {
     "Megaptera novaeangliae": "Bultrug",
     "Egretta garzetta": "Kleine zilverreiger",
     "Mustela nivalis": "Wezel",
-    "Hyla orientalis": "Boomkikker",
     "Halichoerus grypus": "Grijze zeehond",
     "Phoca vitulina": "Gewone zeehond",
     "Pusa hispida": "Ringelrob",
@@ -543,7 +551,7 @@ def classify(info):
         return {"emoji": emoji, "size": "herps", "sizeLabel": "Amfibie"}
     if cls == "Elasmobranchii":
         return {"emoji": "🦈", "size": "fish", "sizeLabel": "Haai of rog"}
-    if cls in VISSEN_KLASSEN:
+    if cls in VISSEN_KLASSEN or info.get("_vis"):
         return {"emoji": "🐟", "size": "fish", "sizeLabel": "Vis"}
     return {"emoji": "🐾", "size": "medium", "sizeLabel": "Natuurwaarneming"}
 
@@ -574,6 +582,15 @@ def is_exoot(info, sci):
 def is_gevangen(occ):
     waarden = " ".join(str(occ.get(k) or "") for k in ("establishmentMeans", "degreeOfEstablishment")).lower()
     return any(w in waarden for w in GEVANGEN_WAARDEN)
+
+
+LANDNAMEN = {"netherlands", "the netherlands", "nederland", "países bajos", "paises bajos", "pays-bas", "niederlande", "paesi bassi", "holanda", "holland", "nl", "nld", "países baixos", "nizozemsko", "holandia", "alankomaat", "nederländerna", "nederlandene", "hollandia", "olanda"}
+
+
+def nette_plek_deel(p):
+    """Haalt postcodes en de landnaam (in welke taal ook) uit een plaatsaanduiding van iNaturalist."""
+    p = re.sub(r"\b\d{4}\s?[A-Za-z]{2}\b", "", str(p or "")).strip()
+    return "" if p.lower() in LANDNAMEN else p
 
 
 def is_protected(meta):
@@ -672,7 +689,7 @@ def build_inat_record(obs, meta):
     if not date:
         return None
     protected = is_protected(meta) or bool(obs.get("obscured"))
-    parts = [p.strip() for p in str(obs.get("place_guess") or "").split(",") if p.strip()]
+    parts = [p for p in (nette_plek_deel(p) for p in str(obs.get("place_guess") or "").split(",")) if p]
     if protected:
         lat, lng = round(float(lat), 2), round(float(lng), 2)
         place = parts[-2] if len(parts) >= 2 else "Nederland"
@@ -785,7 +802,9 @@ def process_tile(tile, class_keys, vaste_soorten, stats, nat_counts, opvallende_
             sci = info.get("canonicalName") or info.get("scientificName") or ""
             if is_excluded(sci) or info.get("rank") not in (None, "SPECIES"):
                 continue
-            if info.get("class") not in GELDIGE_KLASSEN:  # alleen vogels, zoogdieren, reptielen, amfibieën, vissen
+            if key in VIS_SOORTEN:
+                info["_vis"] = True
+            if info.get("class") not in GELDIGE_KLASSEN and not info.get("_vis"):  # alleen gewervelde dieren
                 continue
             if is_exoot(info, sci):
                 stats["exoten"] += 1
@@ -856,7 +875,9 @@ def process_tile(tile, class_keys, vaste_soorten, stats, nat_counts, opvallende_
                     elif key in counts:
                         continue  # gewone soort in deze omgeving
                     info = species_info(key)
-                    if info.get("class") not in GELDIGE_KLASSEN or is_exoot(info, sci):
+                    if key in VIS_SOORTEN:
+                        info["_vis"] = True
+                    if (info.get("class") not in GELDIGE_KLASSEN and not info.get("_vis")) or is_exoot(info, sci):
                         continue
                     common = str(taxon.get("preferred_common_name") or "").strip()
                     meta = classify(info)
@@ -994,6 +1015,26 @@ def main():
         except Exception as e:
             print(f"Klasse via {sci} niet gevonden: {e}")
 
+    # Vissen: GBIF heeft beenvissen soms niet als klasse. Zoek de groep via de 'ouders' van snoek/zalm.
+    for sci in ("Esox lucius", "Salmo salar"):
+        try:
+            k = match_key(sci)
+            ouders = gbif_get(f"species/{k}/parents") if k else []
+            for o in ouders if isinstance(ouders, list) else []:
+                naam = o.get("canonicalName") or o.get("scientificName", "")
+                if naam in ("Actinopterygii", "Actinopteri", "Teleostei") and o.get("key") not in VIS_TAXA:
+                    q = dict(BASIS_FILTERS); q.update({"taxonKey": o["key"], "limit": 0})
+                    n = gbif_get("occurrence/search", q).get("count", 0)
+                    diag_klassen[f"{naam} (vissen via {sci}, {o.get('rank')})"] = {"key": o["key"], "waarnemingen_nl": n}
+                    print(f"Vissengroep {naam} ({o.get('rank')}): {o['key']} -> {n} waarnemingen")
+                    if n and o["key"] not in class_keys:
+                        VIS_TAXA.append(o["key"])
+                        break
+        except Exception as e:
+            print(f"Vissengroep via {sci} niet gevonden: {e}")
+        if VIS_TAXA:
+            break
+
     # Landelijke tellingen (één keer, voor de zeldzaamheid)
     try:
         nat_counts = national_counts(class_keys)
@@ -1029,6 +1070,8 @@ def main():
             if nat_counts and nat_counts.get(key, 0) <= NATIONAAL_VRIJ_ZELDZAAM_MAX:
                 continue
             info = species_info(key)
+            if key in VIS_SOORTEN:
+                info["_vis"] = True
             meta = classify(info)
             meta.update({"name": naam, "scientificName": sci, "rarity": "Opvallend"})
             opvallende_soorten[key] = meta

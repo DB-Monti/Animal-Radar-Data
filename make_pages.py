@@ -78,8 +78,9 @@ def lees_weetjes():
 
 def nette_plek(p):
     """'3417 MR Montfoort, Netherlands' -> 'Montfoort'"""
-    p = re.sub(r"\b\d{4}\s?[A-Z]{2}\b", "", str(p or ""))
-    delen = [d.strip() for d in p.split(",") if d.strip() and d.strip().lower() not in ("netherlands", "nederland", "the netherlands")]
+    p = re.sub(r"\b\d{4}\s?[A-Za-z]{2}\b", "", str(p or ""))
+    landen = {"netherlands", "the netherlands", "nederland", "países bajos", "paises bajos", "pays-bas", "niederlande", "paesi bassi", "holanda", "holland", "nl", "nld", "países baixos", "nizozemsko", "holandia", "alankomaat", "nederländerna", "nederlandene", "hollandia", "olanda"}
+    delen = [d.strip() for d in p.split(",") if d.strip() and d.strip().lower() not in landen]
     return ", ".join(delen) or "Nederland"
 
 

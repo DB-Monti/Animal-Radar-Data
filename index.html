@@ -487,6 +487,15 @@
         let animals = [];
         let speciesPhotos = {}; // wetenschappelijke naam -> { url, credit, license, taxon }
 
+        // Plaatsnaam netjes: zonder postcode en zonder landnaam (iNaturalist geeft die soms in het Spaans, Frans...)
+        const LANDNAMEN = new Set(["netherlands", "the netherlands", "nederland", "países bajos", "paises bajos", "pays-bas", "niederlande", "paesi bassi", "holanda", "holland", "nl", "nld", "países baixos", "nizozemsko", "holandia", "alankomaat", "nederländerna", "nederlandene", "hollandia", "olanda"]);
+        function cleanPlace(p) {
+            const delen = String(p || '').split(',')
+                .map(d => d.replace(/\b\d{4}\s?[A-Za-z]{2}\b/g, '').trim())
+                .filter(d => d && !LANDNAMEN.has(d.toLowerCase()));
+            return delen.join(', ') || 'Nederland';
+        }
+
         const RARITY_BADGES = {
             'zeer zeldzaam': 'bg-amber-500/20 text-amber-300 border-amber-500/40',
             'zeldzaam': 'bg-violet-500/20 text-violet-300 border-violet-500/40',
@@ -567,7 +576,7 @@
                 sizeLabel: String(item.label || getDefaultSizeLabel(size)),
                 lat: Number(item.lat),
                 lng: Number(item.lng),
-                place: String(item.place || 'Nederland'),
+                place: cleanPlace(item.place),
                 seenAt,
                 daysAgo: calculateDaysAgo(seenAt),
                 rarity,

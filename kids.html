@@ -276,6 +276,14 @@
             return 2 * R * Math.asin(Math.sqrt(a));
         }
 
+        const LANDNAMEN = new Set(["netherlands", "the netherlands", "nederland", "países bajos", "paises bajos", "pays-bas", "niederlande", "paesi bassi", "holanda", "holland", "nl", "nld", "países baixos", "nizozemsko", "holandia", "alankomaat", "nederländerna", "nederlandene", "hollandia", "olanda"]);
+        function cleanPlace(p) {
+            const delen = String(p || '').split(',')
+                .map(d => d.replace(/\b\d{4}\s?[A-Za-z]{2}\b/g, '').trim())
+                .filter(d => d && !LANDNAMEN.has(d.toLowerCase()));
+            return delen.join(', ') || 'Nederland';
+        }
+
         function groupOf(r) {
             if (r.label === 'Zeezoogdier') return 'sea';
             if (r.size === 'birds') return 'birds';
@@ -436,7 +444,7 @@
 
                     <h4 class="text-lg font-black text-emerald-700 mt-4 mb-2">🔎 Waar is hij gezien?</h4>
                     <ul class="space-y-1.5">
-                        ${near.map(s => `<li class="text-sm font-bold text-slate-600">📍 ${esc(s.place)} · ${esc(kmText(s.d))} · ${esc(kidsTime(s.seenAt))}</li>`).join('')}
+                        ${near.map(s => `<li class="text-sm font-bold text-slate-600">📍 ${esc(cleanPlace(s.place))} · ${esc(kmText(s.d))} · ${esc(kidsTime(s.seenAt))}</li>`).join('')}
                     </ul>
                     ${sp.sightings.length > 3 ? `<p class="text-xs font-bold text-slate-400 mt-1">En nog ${sp.sightings.length - 3} keer in de buurt!</p>` : ''}
 
