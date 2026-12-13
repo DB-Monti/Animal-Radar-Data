@@ -76,7 +76,7 @@ MAX_PER_SOORT = 25
 # Tijdsbewaking: na zoveel minuten worden geen nieuwe tegels/foto's meer opgehaald
 # en wordt opgeslagen wat er is (tegels die niet aan de beurt kwamen houden hun
 # vorige bestand). Houd dit ruim onder de timeout-minutes van de workflow.
-MAX_LOOPTIJD_MIN = 100
+MAX_LOOPTIJD_MIN = 110
 FOTO_LOOPTIJD_MIN = 120
 
 # Aantal gelijktijdige verzoeken aan GBIF (soortinformatie en namen)
@@ -264,6 +264,7 @@ EXOOT_SOORTEN = {
     "Lepomis gibbosus", "Pseudorasbora parva", "Oncorhynchus mykiss", "Umbra pygmaea", "Ameiurus nebulosus",
     "Ameiurus melas", "Poecilia reticulata", "Cyprinus rubrofuscus", "Leuciscus idus", "Neogobius melanostomus",
     "Ponticola kessleri", "Neogobius fluviatilis", "Proterorhinus semilunaris", "Acipenser baerii",
+    "Knipowitschia caucasica", "Tridentiger bifasciatus", "Tridentiger trigonocephalus",
     "Acipenser gueldenstaedtii", "Acipenser ruthenus", "Polyodon spathula",
     "Carcharodon carcharias",   # witte haai: komt hier niet voor (foute of museummelding)
     # uitgestorven
@@ -504,6 +505,15 @@ NAAM_CORRECTIES = {
     "Raja brachyura": "Blonde rog",
     "Lampetra planeri": "Beekprik",
     "Lampetra fluviatilis": "Rivierprik",
+    "Salmo salar": "Zalm",
+    "Salmo trutta": "Zeeforel",
+    "Gadus morhua": "Kabeljauw",
+    "Pleuronectes platessa": "Schol",
+    "Scomber scombrus": "Makreel",
+    "Trachurus trachurus": "Horsmakreel",
+    "Dicentrarchus labrax": "Zeebaars",
+    "Thunnus thynnus": "Blauwvintonijn",
+    "Sparus aurata": "Goudbrasem",
     "Martes foina": "Steenmarter",
     "Mustela erminea": "Hermelijn",
     "Ciconia ciconia": "Ooievaar",
@@ -1036,7 +1046,9 @@ def main():
         gedeeld = set()
         print(f"Stamboom niet opgehaald: {e}")
     for sci in ("Esox lucius", "Salmo salar", "Gasterosteus aculeatus", "Anguilla anguilla", "Acipenser sturio",
-                "Gadus morhua", "Pleuronectes platessa", "Hippocampus hippocampus", "Perca fluviatilis"):
+                "Gadus morhua", "Pleuronectes platessa", "Hippocampus hippocampus", "Perca fluviatilis",
+                "Cyprinus carpio", "Alosa fallax", "Chelon labrosus", "Silurus glanis", "Atherina presbyter",
+                "Belone belone", "Lophius piscatorius", "Zeus faber", "Cottus perifretum", "Osmerus eperlanus"):
         try:
             k, lijst = ouders(sci)
             eigen = [o for o in lijst if o.get("key") not in gedeeld]
