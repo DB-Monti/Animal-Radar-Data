@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-12T17:48:57+00:00",
- "minuten": 21.4,
+ "generated": "2026-12-13T07:12:36+00:00",
+ "minuten": 18.5,
  "diergroepen": {
   "Aves": {
    "key": 212,
@@ -59,10 +59,10 @@
  "opvallende_soorten": 50,
  "mislukte_verzoeken": 0,
  "waarnemingen_per_groep": {
-  "herps": 2094,
-  "birds": 21723,
+  "herps": 1878,
+  "birds": 21708,
   "large": 919,
-  "medium": 5836,
+  "medium": 5835,
   "fish": 660,
   "wolf": 137
  },
@@ -75,32 +75,32 @@
   "r0c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 735
+   "aantal": 734
   },
   "r0c3": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1401
+   "aantal": 1394
   },
   "r1c0": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1794
+   "aantal": 1786
   },
   "r1c1": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1145
+   "aantal": 1141
   },
   "r1c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1235
+   "aantal": 1216
   },
   "r1c3": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1240
+   "aantal": 1233
   },
   "r2c0": {
    "fouten": 0,
@@ -110,17 +110,17 @@
   "r2c1": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 2331
+   "aantal": 2279
   },
   "r2c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1565
+   "aantal": 1540
   },
   "r2c3": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1535
+   "aantal": 1517
   },
   "r2c4": {
    "fouten": 0,
@@ -135,22 +135,22 @@
   "r3c1": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 2158
+   "aantal": 2142
   },
   "r3c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1600
+   "aantal": 1596
   },
   "r3c3": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1515
+   "aantal": 1496
   },
   "r3c4": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1080
+   "aantal": 1066
   },
   "r4c0": {
    "fouten": 0,
@@ -160,7 +160,7 @@
   "r4c1": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1824
+   "aantal": 1815
   },
   "r4c2": {
    "fouten": 0,
@@ -170,12 +170,12 @@
   "r4c3": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1468
+   "aantal": 1456
   },
   "r4c4": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1374
+   "aantal": 1359
   },
   "r5c1": {
    "fouten": 0,
@@ -195,15 +195,15 @@
   "r5c4": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1046
+   "aantal": 1044
   }
  },
  "stats": {
-  "Zeer Zeldzaam": 378,
-  "Zeldzaam": 517,
+  "Zeer Zeldzaam": 358,
+  "Zeldzaam": 490,
   "Vrij Zeldzaam": 800,
-  "iNaturalist": 917,
-  "exoten": 697,
+  "iNaturalist": 899,
+  "exoten": 744,
   "Opvallend": 1007
  }
 }
