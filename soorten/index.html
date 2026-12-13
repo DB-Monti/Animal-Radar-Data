@@ -66,6 +66,15 @@ td:first-child{white-space:nowrap;color:#94a3b8;width:1%}
 .lijst{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .lijst a span.n{margin-left:auto;color:#64748b;font-size:12px}
 .zoek{width:100%;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px 14px;color:#fff;font-size:16px;margin:6px 0 4px}
+.rang{display:grid;gap:8px}
+.rij{display:flex;gap:12px;align-items:flex-start;background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px 14px}
+.rij .nr{min-width:26px;height:26px;border-radius:50%;background:rgba(52,211,153,.15);color:var(--g);font-weight:800;font-size:13px;display:grid;place-items:center}
+.rij .info{flex:1;min-width:0}
+.rij b{color:#fff}
+.rij small{display:block;color:#94a3b8;font-size:12.5px;margin-top:3px;line-height:1.5}
+.rij small a{color:#cbd5e1;text-decoration:none}
+.balkje{height:7px;background:#1e293b;border-radius:4px;margin:6px 0 2px;overflow:hidden}
+.balkje i{display:block;height:100%;background:linear-gradient(90deg,#059669,var(--g))}
 footer{border-top:1px solid #1e293b;margin-top:44px;padding:20px 0;font-size:13px;color:#64748b}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 </style>
@@ -79,6 +88,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
         <p class="kruimel"><a href="../index.html">Animal Radar</a> › Soorten</p>
         <h1>Alle soorten</h1>
         <p class="sci" style="font-style:normal">328 bijzondere diersoorten, 31.137 waarnemingen in heel Nederland.</p>
+        <p><a class="knop klein" href="ranglijst.html">🏆 Waar zie je de meeste bijzondere dieren? Bekijk de ranglijst</a></p>
         <input id="zoek" class="zoek" type="search" placeholder="🔎 Zoek een dier, bijvoorbeeld otter of zeearend" autocomplete="off">
         <h2 id="vogels">🐦 Vogels <span class="let">(206)</span></h2>
         <div class="lijst">
