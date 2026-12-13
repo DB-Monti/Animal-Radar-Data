@@ -138,14 +138,6 @@ OPVALLEND = {
     "Martes foina": "Steenmarter",
     "Mustela erminea": "Hermelijn",
     "Mustela nivalis": "Wezel",
-    "Raja brachyura": "Blonde rog",
-    "Lampetra planeri": "Beekprik",
-    "Lampetra fluviatilis": "Rivierprik",
-    "Martes foina": "Steenmarter",
-    "Mustela erminea": "Hermelijn",
-    "Ciconia ciconia": "Ooievaar",
-    "Botaurus stellaris": "Roerdomp",
-    "Panurus biarmicus": "Baardman",
     "Sciurus vulgaris": "Eekhoorn",
     "Erinaceus europaeus": "Egel",
     "Capreolus capreolus": "Ree",
@@ -213,6 +205,10 @@ EXOOT_FAMILIES = {
     "Numididae", "Cracidae", "Musophagidae", "Bucerotidae", "Ramphastidae",
     "Macropodidae", "Rhinocerotidae", "Elephantidae", "Camelidae", "Procyonidae",
     "Phoenicopteridae", "Cardinalidae", "Pycnonotidae", "Paradoxornithidae", "Anhimidae",
+    # terrariumdieren: slangen, schildpadden, hagedissen en kikkers die hier niet in het wild leven
+    "Boidae", "Pythonidae", "Eleutherodactylidae", "Emydidae", "Testudinidae", "Chelydridae", "Kinosternidae",
+    "Trionychidae", "Iguanidae", "Chamaeleonidae", "Gekkonidae", "Phyllodactylidae", "Varanidae", "Agamidae",
+    "Dendrobatidae", "Ceratophryidae",
 }
 # Families met veel ontsnapte siersoorten: alleen deze (wilde) soorten tellen mee
 ALLEEN_WILDE_SOORTEN = {
@@ -261,6 +257,8 @@ EXOOT_SOORTEN = {
     "Graptemys pseudogeographica", "Trachemys scripta", "Pseudemys concinna", "Pseudemys nelsoni",
     "Pantherophis guttatus", "Elaphe schrenckii", "Tarentola mauritanica", "Python regius",
     "Testudo hermanni", "Testudo graeca", "Chelydra serpentina", "Macrochelys temminckii",
+    "Zamenis scalaris", "Zamenis longissimus", "Natrix maura", "Natrix tessellata", "Lacerta bilineata",
+    "Lacerta viridis", "Pantherophis obsoletus", "Lampropeltis getula", "Lampropeltis triangulum",
     # vissen uit vijvers, aquaria en kwekerijen
     "Carassius auratus", "Ctenopharyngodon idella", "Hypophthalmichthys molitrix", "Hypophthalmichthys nobilis",
     "Lepomis gibbosus", "Pseudorasbora parva", "Oncorhynchus mykiss", "Umbra pygmaea", "Ameiurus nebulosus",
@@ -503,6 +501,14 @@ NAAM_CORRECTIES = {
     "Megaptera novaeangliae": "Bultrug",
     "Egretta garzetta": "Kleine zilverreiger",
     "Mustela nivalis": "Wezel",
+    "Raja brachyura": "Blonde rog",
+    "Lampetra planeri": "Beekprik",
+    "Lampetra fluviatilis": "Rivierprik",
+    "Martes foina": "Steenmarter",
+    "Mustela erminea": "Hermelijn",
+    "Ciconia ciconia": "Ooievaar",
+    "Botaurus stellaris": "Roerdomp",
+    "Panurus biarmicus": "Baardman",
     "Halichoerus grypus": "Grijze zeehond",
     "Phoca vitulina": "Gewone zeehond",
     "Pusa hispida": "Ringelrob",
@@ -1017,25 +1023,39 @@ def main():
         except Exception as e:
             print(f"Klasse via {sci} niet gevonden: {e}")
 
-    # Vissen: GBIF heeft beenvissen soms niet als klasse. Zoek de groep via de 'ouders' van snoek/zalm.
-    for sci in ("Esox lucius", "Salmo salar"):
+    # Vissen: GBIF heeft beenvissen niet (meer) als klasse. We zoeken voor een paar bekende vissen
+    # de hoogste groep in hun stamboom die NIET ook boven zoogdieren of haaien staat.
+    def ouders(sci):
+        k = match_key(sci)
+        lijst = gbif_get(f"species/{k}/parents") if k else []
+        return k, (lijst if isinstance(lijst, list) else [])
+
+    try:
+        gedeeld = {o.get("key") for sci in ("Vulpes vulpes", "Raja clavata") for o in ouders(sci)[1]}
+    except Exception as e:
+        gedeeld = set()
+        print(f"Stamboom niet opgehaald: {e}")
+    for sci in ("Esox lucius", "Salmo salar", "Gasterosteus aculeatus", "Anguilla anguilla", "Acipenser sturio",
+                "Gadus morhua", "Pleuronectes platessa", "Hippocampus hippocampus", "Perca fluviatilis"):
         try:
-            k = match_key(sci)
-            ouders = gbif_get(f"species/{k}/parents") if k else []
-            for o in ouders if isinstance(ouders, list) else []:
-                naam = o.get("canonicalName") or o.get("scientificName", "")
-                if naam in ("Actinopterygii", "Actinopteri", "Teleostei") and o.get("key") not in VIS_TAXA:
-                    q = dict(BASIS_FILTERS); q.update({"taxonKey": o["key"], "limit": 0})
-                    n = gbif_get("occurrence/search", q).get("count", 0)
-                    diag_klassen[f"{naam} (vissen via {sci}, {o.get('rank')})"] = {"key": o["key"], "waarnemingen_nl": n}
-                    print(f"Vissengroep {naam} ({o.get('rank')}): {o['key']} -> {n} waarnemingen")
-                    if n and o["key"] not in class_keys:
-                        VIS_TAXA.append(o["key"])
-                        break
+            k, lijst = ouders(sci)
+            eigen = [o for o in lijst if o.get("key") not in gedeeld]
+            if not eigen and k:
+                info = species_info(k)
+                eigen = [{"key": info.get("orderKey"), "canonicalName": info.get("order"), "rank": "ORDER"}]
+            if not eigen or not gedeeld or not eigen[0].get("key"):
+                continue
+            o = eigen[0]
+            if o["key"] in VIS_TAXA or o["key"] in class_keys:
+                continue
+            q = dict(BASIS_FILTERS); q.update({"taxonKey": o["key"], "limit": 0})
+            n = gbif_get("occurrence/search", q).get("count", 0)
+            diag_klassen[f"{o.get('canonicalName')} (vissen via {sci}, {o.get('rank')})"] = {"key": o["key"], "waarnemingen_nl": n}
+            print(f"Vissengroep via {sci}: {o.get('canonicalName')} ({o.get('rank')}) {o['key']} -> {n} waarnemingen")
+            if n:
+                VIS_TAXA.append(o["key"])
         except Exception as e:
             print(f"Vissengroep via {sci} niet gevonden: {e}")
-        if VIS_TAXA:
-            break
 
     # Landelijke tellingen (één keer, voor de zeldzaamheid)
     try:

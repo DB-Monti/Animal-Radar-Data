@@ -17,6 +17,7 @@ import json
 import os
 import re
 import unicodedata
+import urllib.request
 from datetime import date, datetime, timezone
 
 SITE = "https://animalradar.nl"
@@ -163,6 +164,15 @@ td:first-child{white-space:nowrap;color:#94a3b8;width:1%}
 .lijst{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
 .lijst a span.n{margin-left:auto;color:#64748b;font-size:12px}
 .zoek{width:100%;background:#0f172a;border:1px solid #334155;border-radius:12px;padding:12px 14px;color:#fff;font-size:16px;margin:6px 0 4px}
+.rang{display:grid;gap:8px}
+.rij{display:flex;gap:12px;align-items:flex-start;background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px 14px}
+.rij .nr{min-width:26px;height:26px;border-radius:50%;background:rgba(52,211,153,.15);color:var(--g);font-weight:800;font-size:13px;display:grid;place-items:center}
+.rij .info{flex:1;min-width:0}
+.rij b{color:#fff}
+.rij small{display:block;color:#94a3b8;font-size:12.5px;margin-top:3px;line-height:1.5}
+.rij small a{color:#cbd5e1;text-decoration:none}
+.balkje{height:7px;background:#1e293b;border-radius:4px;margin:6px 0 2px;overflow:hidden}
+.balkje i{display:block;height:100%;background:linear-gradient(90deg,#059669,var(--g))}
 footer{border-top:1px solid #1e293b;margin-top:44px;padding:20px 0;font-size:13px;color:#64748b}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}
 """
@@ -316,6 +326,7 @@ def overzicht(alle, bijgewerkt, totaal):
     totaal_nl = f"{totaal:,}".replace(",", ".")
     out.append(f'        <h1>Alle soorten</h1>\n        <p class="sci" style="font-style:normal">{len(alle)} bijzondere diersoorten, '
                f'{totaal_nl} waarnemingen in heel Nederland.</p>\n')
+    out.append('        <p><a class="knop klein" href="ranglijst.html">🏆 Waar zie je de meeste bijzondere dieren? Bekijk de ranglijst</a></p>\n')
     out.append('        <input id="zoek" class="zoek" type="search" placeholder="🔎 Zoek een dier, bijvoorbeeld otter of zeearend" autocomplete="off">\n')
     for k, t, e in GROEPEN:
         lid = sorted([s for s in alle if s["groep"] == k], key=lambda s: -len(s["recs"]))
@@ -339,6 +350,152 @@ def overzicht(alle, bijgewerkt, totaal):
 """)
     out.append(voet(bijgewerkt))
     return "".join(out)
+
+
+# ---------------------------------------------------------------------------
+# Ranglijst per provincie en gemeente
+# ---------------------------------------------------------------------------
+GEBIEDEN_URL = "https://cartomap.github.io/nl/wgs84/{}_{}.geojson"   # CBS/PDOK-grenzen, vereenvoudigd
+RANGLIJST_DAGEN = 365
+
+
+def laad_gebieden(soort):
+    """Grenzen van provincies of gemeenten (GeoJSON). Probeert dit en vorig jaar."""
+    lokaal = os.environ.get("GEBIEDEN_DIR")
+    for jaar in (date.today().year, date.today().year - 1):
+        try:
+            if lokaal:
+                with open(os.path.join(lokaal, f"{soort}_{jaar}.geojson"), encoding="utf-8") as f:
+                    d = json.load(f)
+            else:
+                req = urllib.request.Request(GEBIEDEN_URL.format(soort, jaar), headers={"User-Agent": "AnimalRadar"})
+                with urllib.request.urlopen(req, timeout=30) as r:
+                    d = json.loads(r.read().decode("utf-8"))
+        except Exception:
+            continue
+        gebieden = []
+        for ft in d.get("features", []):
+            g = ft.get("geometry") or {}
+            polys = g.get("coordinates", [])
+            if g.get("type") == "Polygon":
+                polys = [polys]
+            ringen = [poly[0] for poly in polys if poly]
+            if not ringen:
+                continue
+            xs = [x for r in ringen for x, _ in r]
+            ys = [y for r in ringen for _, y in r]
+            gebieden.append({"naam": ft["properties"].get("statnaam", "?"), "ringen": ringen,
+                             "bbox": (min(xs), min(ys), max(xs), max(ys))})
+        if gebieden:
+            return gebieden
+    return []
+
+
+def _in_ring(x, y, ring):
+    binnen, j = False, len(ring) - 1
+    for i in range(len(ring)):
+        xi, yi = ring[i]
+        xj, yj = ring[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / ((yj - yi) or 1e-12) + xi:
+            binnen = not binnen
+        j = i
+    return binnen
+
+
+def zoek_gebied(lat, lng, gebieden):
+    for g in gebieden:
+        x0, y0, x1, y1 = g["bbox"]
+        if x0 <= lng <= x1 and y0 <= lat <= y1 and any(_in_ring(lng, lat, r) for r in g["ringen"]):
+            return g["naam"]
+    return None
+
+
+RANGLIJST_UITLEG = """        <p class="let">Staat je gemeente laag? Dat betekent meestal niet dat er weinig leeft, maar dat er weinig wordt gemeld.
+        Help je gemeente omhoog: <a href="../index.html#melden">meld wat je ziet</a>. Ook algemene soorten tellen mee voor de natuur.</p>
+        <p class="let">Hoe we tellen: alle zeldzame en opvallende waarnemingen op Animal Radar van de afgelopen 365 dagen,
+        ingedeeld met de grenzen van het CBS. Waarnemingen op zee vallen onder "Noordzee en Waddenzee".
+        Van kwetsbare soorten is de plek afgerond, dus een enkele waarneming kan bij de buurgemeente staan.</p>
+        <script>
+            document.getElementById('zoek').addEventListener('input', e => {
+                const q = e.target.value.trim().toLowerCase();
+                document.querySelectorAll('#gemeenten .rij').forEach(r => {
+                    r.style.display = q ? (r.dataset.z.includes(q) ? '' : 'none') : (r.dataset.top === '1' ? '' : 'none');
+                });
+            });
+        </script>
+"""
+
+
+def ranglijst(alle, vandaag, bijgewerkt):
+    provincies, gemeenten = laad_gebieden("provincie"), laad_gebieden("gemeente")
+    if not provincies or not gemeenten:
+        print("Grenzen van provincies/gemeenten niet beschikbaar; ranglijst overgeslagen.")
+        return None
+    rang = {"Zeer Zeldzaam": 0, "Zeldzaam": 1, "Vrij Zeldzaam": 2, "Regelmatig": 3, "Opvallend": 4}
+    stat = {"provincie": collections.defaultdict(lambda: {"n": 0, "soorten": {}, "zz": set(), "prov": collections.Counter()}),
+            "gemeente": collections.defaultdict(lambda: {"n": 0, "soorten": {}, "zz": set(), "prov": collections.Counter()})}
+    for sp in alle:
+        for r in sp["recs"]:
+            try:
+                if (vandaag - date.fromisoformat(r["seenAt"][:10])).days > RANGLIJST_DAGEN:
+                    continue
+                lat, lng = float(r["lat"]), float(r["lng"])
+            except Exception:
+                continue
+            pv = zoek_gebied(lat, lng, provincies) or "Noordzee en Waddenzee"
+            gm = zoek_gebied(lat, lng, gemeenten)
+            for niveau, naam in (("provincie", pv), ("gemeente", gm)):
+                if not naam:
+                    continue
+                s = stat[niveau][naam]
+                s["n"] += 1
+                s["soorten"][sp["sci"]] = sp
+                if r.get("rarity") == "Zeer Zeldzaam":
+                    s["zz"].add(sp["sci"])
+                s["prov"][pv] += 1
+
+    def soortlinks(s, n=3):
+        lijst = sorted(s["soorten"].values(), key=lambda sp: (rang.get(sp["recs"][0].get("rarity"), 5), len(sp["recs"])))
+        return ", ".join(f'<a href="{x["slug"]}.html">{x["emoji"]} {esc(x["name"])}</a>' for x in lijst[:n])
+
+    titel = "Waar zie je de meeste bijzondere dieren? Ranglijst per provincie en gemeente | Animal Radar"
+    beschrijving = ("Welke provincie en welke gemeente heeft de meeste bijzondere dieren? Bekijk de ranglijst "
+                    "van zeldzame en opvallende diersoorten in Nederland, en zoek je eigen gemeente op.")
+    out = [kop(titel, beschrijving, "soorten/ranglijst.html")]
+    out.append('        <p class="kruimel"><a href="../index.html">Animal Radar</a> › <a href="./">Soorten</a> › Ranglijst</p>\n')
+    out.append('        <h1>🏆 Waar zie je de meeste bijzondere dieren?</h1>\n')
+    out.append('        <p class="sci" style="font-style:normal">Aantal verschillende bijzondere diersoorten per provincie '
+               'en gemeente, het afgelopen jaar.</p>\n')
+
+    pv_lijst = sorted(stat["provincie"].items(), key=lambda kv: -len(kv[1]["soorten"]))
+    hoogste = max((len(s["soorten"]) for _, s in pv_lijst), default=1) or 1
+    out.append('        <h2>Provincies</h2>\n        <div class="rang">\n')
+    for i, (naam, s) in enumerate(pv_lijst, 1):
+        out.append(f'            <div class="rij"><span class="nr">{i}</span><div class="info"><b>{esc(naam)}</b>'
+                   f'<div class="balkje"><i style="width:{round(100 * len(s["soorten"]) / hoogste)}%"></i></div>'
+                   f'<small>{len(s["soorten"])} soorten · {len(s["zz"])} zeer zeldzaam · {s["n"]} waarnemingen<br>'
+                   f'Toppers: {soortlinks(s)}</small></div></div>\n')
+    out.append('        </div>\n')
+
+    gm_lijst = sorted(stat["gemeente"].items(), key=lambda kv: (-len(kv[1]["soorten"]), -kv[1]["n"]))
+    out.append(f'        <h2>Gemeenten</h2>\n        <p class="let">{len(gm_lijst)} gemeenten met waarnemingen. '
+               'Hieronder de top 25. Zoek je eigen gemeente:</p>\n')
+    out.append('        <input id="zoek" class="zoek" type="search" placeholder="🔎 Typ je gemeente, bijvoorbeeld Zwolle" autocomplete="off">\n')
+    out.append('        <div class="rang" id="gemeenten">\n')
+    for i, (naam, s) in enumerate(gm_lijst, 1):
+        prov = s["prov"].most_common(1)[0][0] if s["prov"] else ""
+        verborgen = ' style="display:none"' if i > 25 else ""
+        out.append(f'            <div class="rij"{verborgen} data-z="{esc(naam.lower())}" data-top="{1 if i <= 25 else 0}">'
+                   f'<span class="nr">{i}</span><div class="info"><b>{esc(naam)}</b> <span class="let">{esc(prov)}</span>'
+                   f'<small>{len(s["soorten"])} soorten · {len(s["zz"])} zeer zeldzaam · {s["n"]} waarnemingen<br>'
+                   f'Toppers: {soortlinks(s, 2)}</small></div></div>\n')
+    out.append('        </div>\n')
+    out.append(RANGLIJST_UITLEG)
+    out.append(voet(bijgewerkt))
+    with open(os.path.join(OUT, "ranglijst.html"), "w", encoding="utf-8") as f:
+        f.write("".join(out))
+    print(f"Ranglijst: {len(pv_lijst)} provincies, {len(gm_lijst)} gemeenten.")
+    return "ranglijst.html"
 
 
 def main():
@@ -380,6 +537,12 @@ def main():
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
         f.write(overzicht(alle, bijgewerkt, len(recs)))
     nieuw.add("index.html")
+    try:
+        r = ranglijst(alle, vandaag, bijgewerkt)
+        if r:
+            nieuw.add(r)
+    except Exception as e:
+        print(f"Ranglijst mislukt: {e}")
     # "Bijzonder deze maand": de opvallendste recente waarnemingen, één per soort
     try:
         soortinfo = json.load(open(os.path.join(DATA, "species.json"), encoding="utf-8"))
@@ -425,7 +588,8 @@ def main():
 
     # Sitemap en robots.txt
     lastmod = vandaag.isoformat()
-    urls = ["", "over.html", "kids.html", "privacy.html", "soorten/"] + [f"soorten/{s['slug']}.html" for s in alle]
+    urls = ["", "over.html", "kids.html", "privacy.html", "soorten/"] + \
+           (["soorten/ranglijst.html"] if os.path.exists(os.path.join(OUT, "ranglijst.html")) else []) + [f"soorten/{s['slug']}.html" for s in alle]
     with open("sitemap.xml", "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
         for u in urls:
