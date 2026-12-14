@@ -567,13 +567,22 @@ def main():
             nat = soortinfo.get(sp["sci"], {}).get("nat", 0) or 0
             kandidaten.append((rang.get(r.get("rarity"), 3), nat, -len(recent), sp, r, len(recent)))
         kandidaten.sort(key=lambda k: (k[0], k[1] if k[1] else 99999, k[2]))
+        # Afwisseling: hoogstens 3 soorten uit dezelfde groep (anders bijvoorbeeld alleen vissen)
+        per_groep, gekozen = collections.Counter(), []
+        for k in kandidaten:
+            if per_groep[k[3]["groep"]] < 3:
+                gekozen.append(k)
+                per_groep[k[3]["groep"]] += 1
+        kandidaten = gekozen
         if len(kandidaten) >= 6 or venster == 120:
             for _, nat, _, sp, r, n in kandidaten[:10]:
                 foto = fotos.get(sp["sci"]) or {}
                 hoogtepunten.append({
                     "name": sp["name"], "sci": sp["sci"], "emoji": sp["emoji"], "slug": sp["slug"],
                     "rarity": r.get("rarity"), "date": r.get("seenAt", "")[:10], "place": nette_plek(r.get("place")),
-                    "lat": r.get("lat"), "lng": r.get("lng"), "count": n,
+                    "lat": r.get("lat"), "lng": r.get("lng"), "count": n, "groep": sp["groep"],
+                    "credit": foto.get("credit", ""), "license": foto.get("license", ""),
+                    "photo_large": foto.get("url", "").replace("/medium.", "/large.") if foto.get("url") else "",
                     "photo": foto.get("url", "").replace("/medium.", "/small.") if foto.get("url") else "",
                 })
             break

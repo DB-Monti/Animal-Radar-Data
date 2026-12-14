@@ -5,7 +5,7 @@ on:
     workflows: ["Update Natuurdata Nederland"]
     types: [completed]
   push:
-    paths: ["make_pages.py"]
+    paths: ["make_pages.py", "make_instagram.py"]
   workflow_dispatch:
 
 permissions:
@@ -21,11 +21,15 @@ jobs:
           ref: main
       - name: Pagina's maken
         run: python3 make_pages.py
+      - name: Instagram-post maken
+        run: |
+          pip install --quiet pillow
+          python3 make_instagram.py || echo "Instagram-post overgeslagen"
       - name: Opslaan
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A soorten/ sitemap.xml robots.txt
+          git add -A soorten/ sitemap.xml robots.txt instagram/
           git commit -m "Soortpagina's bijgewerkt" || exit 0
-          git pull --rebase
+          git pull --rebase -X theirs
           git push
