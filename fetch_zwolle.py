@@ -155,6 +155,14 @@ OPVALLEND = {
     "Triturus cristatus": "Kamsalamander",
     "Hyla arborea": "Boomkikker",
     "Epidalea calamita": "Rugstreeppad",
+    "Coronella austriaca": "Gladde slang",
+    "Podarcis muralis": "Muurhagedis",
+    "Salamandra salamandra": "Vuursalamander",
+    "Alytes obstetricans": "Vroedmeesterpad",
+    "Bombina variegata": "Geelbuikvuurpad",
+    "Pelobates fuscus": "Knoflookpad",
+    "Rana arvalis": "Heikikker",
+    "Ichthyosaura alpestris": "Alpenwatersalamander",
     "Salmo salar": "Zalm",
     "Salmo trutta": "Zeeforel",
     "Hippocampus hippocampus": "Kortsnuitzeepaardje",
@@ -264,7 +272,7 @@ EXOOT_SOORTEN = {
     "Lepomis gibbosus", "Pseudorasbora parva", "Oncorhynchus mykiss", "Umbra pygmaea", "Ameiurus nebulosus",
     "Ameiurus melas", "Poecilia reticulata", "Cyprinus rubrofuscus", "Leuciscus idus", "Neogobius melanostomus",
     "Ponticola kessleri", "Neogobius fluviatilis", "Proterorhinus semilunaris", "Acipenser baerii",
-    "Knipowitschia caucasica", "Tridentiger bifasciatus", "Tridentiger trigonocephalus",
+    "Knipowitschia caucasica", "Tridentiger bifasciatus", "Tridentiger trigonocephalus", "Babka gymnotrachelus",
     "Acipenser gueldenstaedtii", "Acipenser ruthenus", "Polyodon spathula",
     "Carcharodon carcharias",   # witte haai: komt hier niet voor (foute of museummelding)
     # uitgestorven
