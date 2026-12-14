@@ -103,6 +103,15 @@ def verloop(img, vanaf, tot, sterkte=235):
     img.paste(zwart, (0, vanaf), laag)
 
 
+def verloop_boven(img, hoogte, sterkte=200):
+    """Donker bovenaan, naar beneden toe doorzichtig (zodat het logo leesbaar is)."""
+    laag = Image.new("L", (1, hoogte))
+    for i in range(hoogte):
+        laag.putpixel((0, i), int(sterkte * (1 - i / max(1, hoogte - 1)) ** 1.6))
+    laag = laag.resize((img.width, hoogte))
+    img.paste(Image.new("RGB", (img.width, hoogte), BG), (0, 0), laag)
+
+
 def logo(d, x, y, schaal=1.0):
     r = int(12 * schaal)
     d.ellipse([x, y + int(8 * schaal), x + 2 * r, y + int(8 * schaal) + 2 * r], fill=GROEN)
@@ -118,9 +127,7 @@ def slide_soort(item, foto, nr, totaal):
     else:
         d0 = ImageDraw.Draw(img)
         d0.ellipse([W // 2 - 260, 300, W // 2 + 260, 820], fill=(15, 40, 45))
-    verloop(img, 0, 260, 170)
-    img_boven = img.crop((0, 0, W, 260)).transpose(Image.FLIP_TOP_BOTTOM)
-    img.paste(img_boven, (0, 0))
+    verloop_boven(img, 230, 200)
     verloop(img, 700, H)
     d = ImageDraw.Draw(img)
     logo(d, 60, 56, 0.9)
