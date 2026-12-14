@@ -213,7 +213,7 @@ def voet(bijgewerkt, prefix="../"):
     return f"""    </main>
     <footer><div class="wrap">
         <span>© {date.today().year} AnimalRadar.nl · Wat je kent, daar zorg je voor.{(' · Bijgewerkt ' + esc(bijgewerkt)) if bijgewerkt else ''}</span>
-        <span><a href="{prefix}index.html">Kaart</a> · <a href="{prefix}soorten/">Alle soorten</a> · <a href="{prefix}kids.html">Voor kids</a> · <a href="{prefix}over.html">Over</a> · <a href="{prefix}privacy.html">Privacy</a></span>
+        <span><a href="{prefix}index.html">Kaart</a> · <a href="{prefix}soorten/">Alle soorten</a> · <a href="{prefix}kids.html">Voor kids</a> · <a href="{prefix}over.html">Over</a> · <a href="{prefix}privacy.html">Privacy</a> · <a href="https://www.instagram.com/animalradar.nl/" target="_blank" rel="noopener">📸 Instagram</a></span>
     </div></footer>
     <script data-goatcounter="https://animalradar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
