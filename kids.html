@@ -48,6 +48,10 @@
             box-shadow: 0 4px 10px rgba(0,0,0,0.15);
         }
         .pop { animation: pop .25s ease-out; }
+        @keyframes feest { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; transform: translateY(-10px) scale(1.1); } 100% { transform: translateY(-160px) scale(1); opacity: 0; } }
+        .feest-emoji { position: fixed; z-index: 200; font-size: 34px; pointer-events: none; animation: feest 1.6s ease-out forwards; }
+        @keyframes xp { 0% { transform: scale(.5); opacity: 0; } 20% { transform: scale(1.15); opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(1) translateY(-30px); opacity: 0; } }
+        .xp-pop { animation: xp 2s ease-out forwards; }
         @keyframes pop { from { transform: scale(.92); opacity: 0; } to { transform: scale(1); opacity: 1; } }
         .card-hover { transition: transform .15s ease, box-shadow .15s ease; }
         .card-hover:hover { transform: translateY(-3px) rotate(-0.5deg); box-shadow: 0 10px 24px rgba(0,0,0,0.12); }
@@ -103,6 +107,33 @@
             <div id="map"></div>
         </section>
 
+        <!-- Radar-dex -->
+        <section class="bg-gradient-to-br from-emerald-500 to-teal-500 rounded-3xl p-5 text-white shadow-lg">
+            <div class="flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-sm font-extrabold uppercase tracking-wider text-emerald-100">🎒 Mijn Radar-dex</div>
+                    <div id="dex-level" class="text-2xl font-black leading-tight">Speurder 🐣</div>
+                </div>
+                <div class="text-right">
+                    <div id="dex-xp" class="text-3xl font-black leading-none">0</div>
+                    <div class="text-xs font-extrabold text-emerald-100">punten</div>
+                </div>
+            </div>
+            <div class="mt-3 h-4 bg-emerald-900/30 rounded-full overflow-hidden"><div id="dex-bar" class="h-full bg-amber-300 rounded-full transition-all duration-700" style="width:0%"></div></div>
+            <p id="dex-next" class="text-xs font-extrabold text-emerald-50 mt-1">Nog 50 punten tot Verkenner 🔎</p>
+            <p id="dex-buurt" class="text-base font-black mt-3">Je hebt nog geen dieren gevonden. Zag je er een? Tik op het dier en vink hem aan!</p>
+            <div id="dex-badges" class="flex flex-wrap gap-2 mt-3"></div>
+            <button id="dex-toggle" onclick="toggleDex()" class="hidden mt-4 bg-white text-emerald-700 font-black rounded-full px-4 py-2 text-sm shadow">📖 Bekijk mijn verzameling</button>
+            <div id="dex-lijst" class="hidden mt-3 grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        </section>
+
+        <!-- Deze maand -->
+        <section id="maand-sectie" class="hidden bg-white rounded-3xl border-4 border-orange-200 p-5">
+            <h2 id="maand-titel" class="text-xl font-black text-orange-600 mb-1">🍂 Deze maand kun je zoeken naar…</h2>
+            <p class="text-sm font-bold text-slate-500 mb-3">Deze dieren zijn hier in deze maand eerder gezien. Lukt het jou ook?</p>
+            <div id="maand-lijst" class="flex flex-wrap gap-2"></div>
+        </section>
+
         <!-- Dieren -->
         <section>
             <h2 class="text-2xl font-black text-emerald-700 mb-1">🐾 Dieren bij jou in de buurt</h2>
@@ -135,6 +166,7 @@
     </main>
 
     <!-- Dierkaart (pop-up) -->
+    <div id="xp-melding" class="hidden fixed z-[210] left-1/2 top-1/3 -translate-x-1/2 bg-amber-300 text-amber-950 text-3xl font-black rounded-3xl px-6 py-4 shadow-2xl text-center pointer-events-none"></div>
     <div id="modal" class="hidden fixed inset-0 z-[100] bg-slate-900/50 flex items-end sm:items-center justify-center p-3" onclick="if (event.target === this) closeModal()">
         <div id="modal-body" class="pop bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl"></div>
     </div>
@@ -352,13 +384,13 @@
         // ------------------------------------------------------------------
         // Weergave
         // ------------------------------------------------------------------
-        function speciesNearby() {
+        function speciesNearby(alleGroepen = false) {
             const per = new Map();
             byId.forEach(r => {
                 const d = dist(HOME.lat, HOME.lng, r.lat, r.lng);
                 if (d > RADIUS_KM) return;
                 const g = groupOf(r);
-                if (group !== 'all' && g !== group) return;
+                if (!alleGroepen && group !== 'all' && g !== group) return;
                 const key = r.sci || r.name;
                 const sp = per.get(key) || { key, name: r.name, emoji: r.emoji, rarity: r.rarity, group: g, sightings: [] };
                 sp.sightings.push({ ...r, d });
@@ -375,6 +407,7 @@
 
         function render() {
             const list = speciesNearby();
+            const dex = leesDex();
             document.getElementById('summary').textContent = list.length
                 ? `We vonden ${list.length} bijzondere ${list.length === 1 ? 'diersoort' : 'diersoorten'} binnen ${RADIUS_KM} km. Tik op een dier!`
                 : 'Hier hebben we (nog) geen bijzondere dieren gevonden. Probeer een andere plek of soort!';
@@ -386,7 +419,8 @@
                     ? `<img src="${esc(p.url)}" alt="" loading="lazy" class="w-full h-28 sm:h-32 object-cover" onerror="this.outerHTML='<div class=&quot;h-28 sm:h-32 flex items-center justify-center text-6xl bg-emerald-50&quot;>${esc(sp.emoji)}</div>'">`
                     : `<div class="h-28 sm:h-32 flex items-center justify-center text-6xl bg-emerald-50">${esc(sp.emoji)}</div>`;
                 return `
-                    <button data-i="${i}" class="kid-card card-hover text-left bg-white rounded-3xl overflow-hidden border-4 border-white shadow-sm">
+                    <button data-i="${i}" class="kid-card card-hover relative text-left bg-white rounded-3xl overflow-hidden border-4 ${dex[sp.key] ? 'border-emerald-400' : 'border-white'} shadow-sm">
+                        ${dex[sp.key] ? '<span class="absolute top-2 right-2 bg-emerald-500 text-white text-xs font-black rounded-full px-2 py-1 shadow">✅ Gevonden</span>' : ''}
                         ${img}
                         <div class="p-3">
                             <div class="text-lg font-black leading-tight">${esc(sp.emoji)} ${esc(sp.name)}</div>
@@ -396,6 +430,7 @@
                     </button>`;
             }).join('');
             grid.querySelectorAll('.kid-card').forEach(b => b.onclick = () => openAnimal(list[Number(b.dataset.i)]));
+            if (!render.bezig) { render.bezig = true; try { renderDex(); } finally { render.bezig = false; } }
 
             // Kaart: één groot dierplaatje per waarneming, gegroepeerd
             if (map && markers) {
@@ -414,6 +449,132 @@
                 }));
                 if (markers.addLayers) markers.addLayers(ms); else ms.forEach(m => markers.addLayer(m));
             }
+        }
+
+
+        // ------------------------------------------------------------------
+        // Radar-dex: zelf gevonden dieren verzamelen (bewaard in deze browser)
+        // ------------------------------------------------------------------
+        const DEX_KEY = 'ar-dex';
+        const PUNTEN = { 'zeer zeldzaam': 100, 'zeldzaam': 50, 'vrij zeldzaam': 25 };
+        const NIVEAUS = [
+            { xp: 0, naam: 'Speurder 🐣' }, { xp: 50, naam: 'Verkenner 🔎' }, { xp: 150, naam: 'Spoorzoeker 🐾' },
+            { xp: 400, naam: 'Ranger 🎖️' }, { xp: 1000, naam: 'Super-Ranger 🏆' }, { xp: 2500, naam: 'Natuurheld 🌍' },
+        ];
+        const MAANDNAMEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+
+        function leesDex() { try { return JSON.parse(localStorage.getItem(DEX_KEY)) || {}; } catch (e) { return {}; } }
+        function bewaarDex(d) { try { localStorage.setItem(DEX_KEY, JSON.stringify(d)); } catch (e) {} }
+        function punten(rarity) { return PUNTEN[String(rarity || '').toLowerCase()] || 10; }
+
+        function badgesVan(dex) {
+            const lijst = Object.values(dex);
+            const tel = g => lijst.filter(x => x.group === g).length;
+            const ditMaand = lijst.filter(x => (x.date || '').slice(0, 7) === new Date().toISOString().slice(0, 7)).length;
+            return [
+                { id: 'eerste', icoon: '🥚', naam: 'Eerste vondst', ok: lijst.length >= 1 },
+                { id: 'vijf', icoon: '🖐️', naam: '5 dieren', ok: lijst.length >= 5 },
+                { id: 'tien', icoon: '🔟', naam: '10 dieren', ok: lijst.length >= 10 },
+                { id: 'vogels', icoon: '🐦', naam: 'Vogelkenner', ok: tel('birds') >= 5 },
+                { id: 'zoogdier', icoon: '🦊', naam: 'Zoogdierspeurder', ok: tel('mammal') >= 3 },
+                { id: 'kikker', icoon: '🐸', naam: 'Kikkervriend', ok: tel('herps') >= 2 },
+                { id: 'water', icoon: '🌊', naam: 'Waterwachter', ok: tel('fish') + tel('sea') >= 2 },
+                { id: 'legende', icoon: '👑', naam: 'Legende', ok: lijst.some(x => String(x.rarity).toLowerCase() === 'zeer zeldzaam') },
+                { id: 'seizoen', icoon: '🍂', naam: 'Seizoensjager', ok: ditMaand >= 3 },
+            ];
+        }
+
+        function renderDex() {
+            const dex = leesDex();
+            const lijst = Object.values(dex);
+            const xp = lijst.reduce((t, x) => t + punten(x.rarity), 0);
+            let niv = NIVEAUS[0], volgende = null;
+            NIVEAUS.forEach((n, i) => { if (xp >= n.xp) { niv = n; volgende = NIVEAUS[i + 1] || null; } });
+            document.getElementById('dex-level').textContent = niv.naam;
+            document.getElementById('dex-xp').textContent = xp;
+            const pct = volgende ? Math.round(100 * (xp - niv.xp) / (volgende.xp - niv.xp)) : 100;
+            document.getElementById('dex-bar').style.width = `${pct}%`;
+            document.getElementById('dex-next').textContent = volgende ? `Nog ${volgende.xp - xp} punten tot ${volgende.naam}` : 'Je hebt het hoogste niveau bereikt! 🌟';
+
+            const buurt = speciesNearby(true);
+            const gevondenHier = buurt.filter(sp => dex[sp.key]).length;
+            document.getElementById('dex-buurt').textContent = lijst.length
+                ? `Je vond ${gevondenHier} van de ${buurt.length} dieren in de buurt van ${HOME.name}. In totaal heb je ${lijst.length} ${lijst.length === 1 ? 'dier' : 'dieren'} verzameld!`
+                : 'Je hebt nog geen dieren gevonden. Zag je er een? Tik op het dier en vink hem aan!';
+
+            document.getElementById('dex-badges').innerHTML = badgesVan(dex).map(b =>
+                `<span title="${esc(b.naam)}" class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-black ${b.ok ? 'bg-amber-300 text-amber-900' : 'bg-emerald-900/25 text-emerald-100/70'}">${b.ok ? b.icoon : '🔒'} ${esc(b.naam)}</span>`).join('');
+
+            const toggle = document.getElementById('dex-toggle');
+            toggle.classList.toggle('hidden', !lijst.length);
+            document.getElementById('dex-lijst').innerHTML = lijst
+                .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+                .map(x => `<div class="bg-white/95 text-slate-700 rounded-2xl p-2 text-center"><div class="text-3xl">${esc(x.emoji)}</div>
+                    <div class="text-xs font-black leading-tight">${esc(x.name)}</div><div class="text-[10px] font-bold text-slate-400">${esc(x.date ? new Date(x.date).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }) : '')}</div></div>`).join('');
+            renderMaand();
+        }
+
+        function toggleDex() {
+            const l = document.getElementById('dex-lijst');
+            l.classList.toggle('hidden');
+            document.getElementById('dex-toggle').textContent = l.classList.contains('hidden') ? '📖 Bekijk mijn verzameling' : '🙈 Verberg mijn verzameling';
+        }
+
+        function renderMaand() {
+            const maand = new Date().getMonth();
+            const dex = leesDex();
+            const kansen = speciesNearby(true)
+                .filter(sp => sp.sightings.some(s => new Date(s.seenAt).getMonth() === maand))
+                .sort((a, b) => (dex[a.key] ? 1 : 0) - (dex[b.key] ? 1 : 0) || punten(b.rarity) - punten(a.rarity))
+                .slice(0, 8);
+            const sectie = document.getElementById('maand-sectie');
+            sectie.classList.toggle('hidden', !kansen.length);
+            const icoon = ['❄️', '❄️', '🌱', '🌷', '🌼', '☀️', '☀️', '🌻', '🍎', '🍂', '🍂', '❄️'][maand];
+            document.getElementById('maand-titel').textContent = `${icoon} In ${MAANDNAMEN[maand]} kun je zoeken naar…`;
+            const el = document.getElementById('maand-lijst');
+            el.innerHTML = kansen.map((sp, i) => `<button data-i="${i}" class="maand-chip rounded-full px-3 py-1.5 text-sm font-black border-4 ${dex[sp.key] ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-orange-50 border-orange-200 text-slate-700'}">${dex[sp.key] ? '✅' : esc(sp.emoji)} ${esc(sp.name)}</button>`).join('');
+            el.querySelectorAll('.maand-chip').forEach(b => b.onclick = () => openAnimal(kansen[Number(b.dataset.i)]));
+        }
+
+        function feest(emoji) {
+            for (let i = 0; i < 14; i++) {
+                const e = document.createElement('div');
+                e.className = 'feest-emoji';
+                e.textContent = [emoji, '🎉', '⭐', '✨'][i % 4];
+                e.style.left = `${10 + Math.random() * 80}vw`;
+                e.style.top = `${45 + Math.random() * 35}vh`;
+                e.style.animationDelay = `${Math.random() * .4}s`;
+                document.body.appendChild(e);
+                setTimeout(() => e.remove(), 2200);
+            }
+        }
+
+        function gezien(aan) {
+            const sp = currentAnimal;
+            if (!sp) return;
+            const dex = leesDex();
+            const voor = new Set(badgesVan(dex).filter(b => b.ok).map(b => b.id));
+            if (aan) {
+                dex[sp.key] = { name: sp.name, emoji: sp.emoji, rarity: sp.rarity, group: sp.group, date: new Date().toISOString() };
+            } else {
+                delete dex[sp.key];
+            }
+            bewaarDex(dex);
+            if (aan) {
+                feest(sp.emoji);
+                const nieuw = badgesVan(dex).filter(b => b.ok && !voor.has(b.id));
+                const melding = document.getElementById('xp-melding');
+                melding.innerHTML = `+${punten(sp.rarity)} punten!` + (nieuw.length ? `<div class="text-base mt-1">Nieuwe badge: ${nieuw.map(b => b.icoon + ' ' + esc(b.naam)).join(', ')}</div>` : '');
+                melding.classList.remove('hidden', 'xp-pop'); void melding.offsetWidth; melding.classList.add('xp-pop');
+                setTimeout(() => melding.classList.add('hidden'), 2000);
+                if (window.goatcounter?.count) {
+                    window.goatcounter.count({ path: 'dex-gevonden', title: 'Radar-dex: dier gevonden', event: true });
+                    nieuw.forEach(b => window.goatcounter.count({ path: 'dex-badge-' + b.id, title: 'Radar-dex badge: ' + b.naam, event: true }));
+                }
+            }
+            openAnimal(sp);
+            render();
+            renderDex();
         }
 
         let currentAnimal = null;
@@ -448,7 +609,14 @@
                     </ul>
                     ${sp.sightings.length > 3 ? `<p class="text-xs font-bold text-slate-400 mt-1">En nog ${sp.sightings.length - 3} keer in de buurt!</p>` : ''}
 
-                    <button onclick="showOnMap()" class="mt-4 w-full bg-emerald-500 hover:bg-emerald-400 text-white font-black text-lg rounded-2xl py-3">🗺️ Laat zien op de kaart</button>
+                    ${leesDex()[sp.key]
+                        ? `<div class="mt-4 bg-emerald-50 border-4 border-emerald-200 rounded-2xl p-3 text-center">
+                               <div class="text-lg font-black text-emerald-700">🎉 Deze staat in je Radar-dex!</div>
+                               <div class="text-xs font-bold text-slate-500">Gevonden op ${esc(new Date(leesDex()[sp.key].date).toLocaleDateString('nl-NL', { day: 'numeric', month: 'long' }))} · <button onclick="gezien(false)" class="underline">toch niet gezien?</button></div>
+                           </div>`
+                        : `<button onclick="gezien(true)" class="mt-4 w-full bg-amber-400 hover:bg-amber-300 text-amber-950 font-black text-lg rounded-2xl py-3 shadow">✅ Ik heb dit dier gezien! <span class="text-sm">(+${punten(sp.rarity)} punten)</span></button>
+                           <p class="text-[11px] font-bold text-slate-400 text-center mt-1">Een echte Ranger vinkt alleen aan wat hij zelf zag, en houdt altijd afstand. 🔭</p>`}
+                    <button onclick="showOnMap()" class="mt-3 w-full bg-emerald-500 hover:bg-emerald-400 text-white font-black text-lg rounded-2xl py-3">🗺️ Laat zien op de kaart</button>
                 </div>`;
             document.getElementById('modal').classList.remove('hidden');
         }
