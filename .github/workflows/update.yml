@@ -2,7 +2,7 @@ name: Update Natuurdata Nederland
 
 on:
   schedule:
-    - cron: '0 3 * * *'
+    - cron: '17 2 * * *'   # 03:17 Nederlandse tijd (niet op het hele uur: dan is GitHub het drukst)
   workflow_dispatch:
 
 permissions:
