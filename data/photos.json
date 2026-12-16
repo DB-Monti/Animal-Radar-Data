@@ -5133,5 +5133,23 @@
 "credit": "(c) Remco Hofland, some rights reserved (CC BY-NC), uploaded by Remco Hofland",
 "license": "CC-BY-NC",
 "taxon": 337824
+},
+"Locustella lanceolata": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/393255853/medium.jpg",
+"credit": "(c) Leonid, some rights reserved (CC BY-NC), uploaded by Leonid",
+"license": "CC-BY-NC",
+"taxon": 116939
+},
+"Neophron percnopterus": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/59184907/medium.jpg",
+"credit": "(c) Srihari Kulkarni, some rights reserved (CC BY-ND)",
+"license": "CC-BY-ND",
+"taxon": 5361
+},
+"Oenanthe pleschanka": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/299720791/medium.jpg",
+"credit": "(c) Бобаченко Елена, some rights reserved (CC BY-NC), uploaded by Бобаченко Елена",
+"license": "CC-BY-NC",
+"taxon": 12830
 }
 }
