@@ -108,7 +108,7 @@
         </section>
 
         <!-- Radar-dex -->
-        <section class="bg-gradient-to-br from-emerald-500 to-teal-500 rounded-3xl p-5 text-white shadow-lg">
+        <section id="dex" onclick="dexTik(event)" class="cursor-pointer bg-gradient-to-br from-emerald-500 to-teal-500 rounded-3xl p-5 text-white shadow-lg active:scale-[.99] transition">
             <div class="flex items-center justify-between gap-3">
                 <div>
                     <div class="text-sm font-extrabold uppercase tracking-wider text-emerald-100">🎒 Mijn Radar-dex</div>
@@ -123,7 +123,7 @@
             <p id="dex-next" class="text-xs font-extrabold text-emerald-50 mt-1">Nog 50 punten tot Verkenner 🔎</p>
             <p id="dex-buurt" class="text-base font-black mt-3">Je hebt nog geen dieren gevonden. Zag je er een? Tik op het dier en vink hem aan!</p>
             <div id="dex-badges" class="flex flex-wrap gap-2 mt-3"></div>
-            <button id="dex-toggle" onclick="toggleDex()" class="hidden mt-4 bg-white text-emerald-700 font-black rounded-full px-4 py-2 text-sm shadow">📖 Bekijk mijn verzameling</button>
+            <button id="dex-toggle" class="mt-4 bg-white text-emerald-700 font-black rounded-full px-5 py-2.5 text-base shadow">🔍 Zoek je eerste dier</button>
             <div id="dex-lijst" class="hidden mt-3 grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
         </section>
 
@@ -135,7 +135,7 @@
         </section>
 
         <!-- Dieren -->
-        <section>
+        <section id="dieren">
             <h2 class="text-2xl font-black text-emerald-700 mb-1">🐾 Dieren bij jou in de buurt</h2>
             <p id="summary" class="text-sm font-bold text-slate-500 mb-3">Even zoeken…</p>
             <div id="animal-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div>
@@ -506,7 +506,8 @@
                 `<span title="${esc(b.naam)}" class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-black ${b.ok ? 'bg-amber-300 text-amber-900' : 'bg-emerald-900/25 text-emerald-100/70'}">${b.ok ? b.icoon : '🔒'} ${esc(b.naam)}</span>`).join('');
 
             const toggle = document.getElementById('dex-toggle');
-            toggle.classList.toggle('hidden', !lijst.length);
+            const open = !document.getElementById('dex-lijst').classList.contains('hidden');
+            toggle.textContent = !lijst.length ? '🔍 Zoek je eerste dier' : open ? '🙈 Verberg mijn verzameling' : `📖 Bekijk mijn verzameling (${lijst.length})`;
             document.getElementById('dex-lijst').innerHTML = lijst
                 .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
                 .map(x => `<div class="bg-white/95 text-slate-700 rounded-2xl p-2 text-center"><div class="text-3xl">${esc(x.emoji)}</div>
@@ -514,10 +515,19 @@
             renderMaand();
         }
 
-        function toggleDex() {
-            const l = document.getElementById('dex-lijst');
-            l.classList.toggle('hidden');
-            document.getElementById('dex-toggle').textContent = l.classList.contains('hidden') ? '📖 Bekijk mijn verzameling' : '🙈 Verberg mijn verzameling';
+        // Tik op de Radar-dex: verzameling openen, of (als die nog leeg is) naar de dieren gaan
+        function dexTik(e) {
+            if (!Object.keys(leesDex()).length) {
+                const dieren = document.getElementById('dieren');
+                dieren.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                document.getElementById('summary').textContent = '👇 Tik op een dier dat je zelf hebt gezien, en kies "Ik heb dit dier gezien!"';
+                const grid = document.getElementById('animal-grid');
+                grid.classList.add('ring-4', 'ring-amber-300', 'rounded-3xl');
+                setTimeout(() => grid.classList.remove('ring-4', 'ring-amber-300', 'rounded-3xl'), 2500);
+                return;
+            }
+            document.getElementById('dex-lijst').classList.toggle('hidden');
+            renderDex();
         }
 
         function renderMaand() {
