@@ -661,7 +661,7 @@ def build_records(occurrences, meta, inat_ids_in_gbif):
             inat_ids_in_gbif.add(str(occ.get("catalogNumber")))
         lat, lng = occ.get("decimalLatitude"), occ.get("decimalLongitude")
         date = (occ.get("eventDate") or "")[:10]
-        if lat is None or lng is None or not date:
+        if lat is None or lng is None or len(date) < 10:   # alleen waarnemingen met een volledige datum
             continue
         if protected:
             lat, lng = round(float(lat), 2), round(float(lng), 2)
