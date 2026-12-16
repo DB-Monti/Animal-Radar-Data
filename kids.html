@@ -565,7 +565,10 @@
             const dex = leesDex();
             const voor = new Set(badgesVan(dex).filter(b => b.ok).map(b => b.id));
             if (aan) {
-                dex[sp.key] = { name: sp.name, emoji: sp.emoji, rarity: sp.rarity, group: sp.group, date: new Date().toISOString() };
+                const nu = new Date().toISOString(), oud = dex[sp.key] || {};
+                const jaren = Array.isArray(oud.jaren) ? oud.jaren.slice() : [];
+                if (!jaren.includes(new Date().getFullYear())) jaren.push(new Date().getFullYear());
+                dex[sp.key] = { ...oud, name: sp.name, emoji: sp.emoji, rarity: sp.rarity, group: sp.group, date: oud.date || nu, laatst: nu, jaren };
             } else {
                 delete dex[sp.key];
             }

@@ -188,6 +188,37 @@
             </div>
         </section>
 
+        <!-- Mijn lijst: zelf geziene soorten, met punten (bewaard in deze browser) -->
+        <section id="lijst" class="bg-gradient-to-br from-emerald-950/70 to-slate-900 border border-emerald-700/40 rounded-xl p-3.5">
+            <button onclick="toggleLijst()" class="w-full flex items-center justify-between gap-3 text-left cursor-pointer">
+                <div class="min-w-0">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">📋 Mijn lijst <span id="lijst-jaar"></span></div>
+                    <div id="lijst-kop" class="text-sm font-bold text-white truncate">Houd bij welke bijzondere dieren jij zelf ziet</div>
+                </div>
+                <div class="text-right shrink-0">
+                    <div id="lijst-punten" class="text-xl font-black font-mono text-amber-300 leading-none">0</div>
+                    <div class="text-[10px] text-slate-400">punten</div>
+                </div>
+            </button>
+            <div class="mt-2 h-1.5 bg-slate-800 rounded-full overflow-hidden"><div id="lijst-bar" class="h-full bg-amber-300 rounded-full transition-all duration-700" style="width:0%"></div></div>
+            <div id="lijst-niveau" class="text-[11px] text-slate-400 mt-1"></div>
+            <div id="lijst-open" class="hidden mt-3 flex flex-col gap-3">
+                <div id="lijst-mijlpalen" class="flex flex-wrap gap-1.5"></div>
+                <div>
+                    <div class="text-xs font-bold text-slate-200 mb-1.5">🔭 Nog te vinden bij <span id="lijst-plek">jou</span></div>
+                    <div id="lijst-kansen" class="flex flex-wrap gap-1.5"></div>
+                </div>
+                <div>
+                    <div class="text-xs font-bold text-slate-200 mb-1.5">✅ Gezien in <span id="lijst-jaar2"></span></div>
+                    <div id="lijst-items" class="flex flex-col gap-1"></div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="deelLijst()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-lg cursor-pointer">📤 Deel mijn lijst</button>
+                </div>
+                <p class="text-[11px] text-slate-500 leading-relaxed">Zeer zeldzaam = 100 punten, zeldzaam = 50, vrij zeldzaam = 25, overige soorten = 10. Vink alleen aan wat je zelf zag, en houd afstand. Je lijst blijft op dit apparaat en deelt de opslag met de Radar-dex van de kids-versie.</p>
+            </div>
+        </section>
+
         <!-- Bijzonder deze maand -->
         <section id="highlights" class="hidden">
             <div class="flex items-baseline justify-between gap-2 mb-2 px-1">
@@ -733,6 +764,7 @@
         }
 
         function renderData() {
+            renderLijst();
             const items = animals
                 .map(a => ({ ...a, dist: getDistance(HOME.lat, HOME.lng, a.lat, a.lng) }))
                 .filter(a => a.dist <= currentRadius && a.daysAgo <= currentMaxDays)
@@ -759,7 +791,7 @@
                                 <span class="text-2xl mt-0.5">${esc(item.emoji)}</span>
                                 <div>
                                     <div class="flex items-center flex-wrap gap-1.5">
-                                        <span class="text-sm font-bold text-white">${esc(item.name)}</span>
+                                        <span class="text-sm font-bold text-white">${esc(item.name)}</span>${opLijst(item) ? '<span title="Op je lijst" class="text-xs">✅</span>' : ''}
                                         <span class="text-[10px] font-mono px-2 py-0.5 rounded border ${esc(item.badge)}">${esc(item.rarity)}</span>
                                     </div>
                                     <div class="text-xs text-slate-300 font-medium mt-0.5">${esc(item.place)}</div>
@@ -927,6 +959,7 @@
                                 "${esc(detailedNote)}"
                             </div>
                             ${sourceLine}
+                            <div id="detail-lijst" class="mt-3"></div>
                             <button id="detail-report" class="mt-3 block bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/30 px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer">📣 Ook een ${esc(item.name.toLowerCase())} gezien? Meld het</button>
                         </div>
                         <div class="bg-slate-950 border border-slate-800 px-4 py-3 rounded-xl text-right shrink-0 flex flex-col justify-center">
@@ -935,8 +968,193 @@
                         </div>
                     </div>`;
                 document.getElementById('detail-report')?.addEventListener('click', () => openReport(item));
+                lijstKnop(item);
                 speciesPageLink(item);
             }
+        }
+
+        // ------------------------------------------------------------------
+        // Mijn lijst: zelf geziene soorten met punten.
+        // Zelfde opslag ('ar-dex') als de Radar-dex van de kids-versie.
+        // Per soort: { name, emoji, rarity, group, date (eerste keer), jaren: [2026, ...] }
+        // ------------------------------------------------------------------
+        const DEX_KEY = 'ar-dex';
+        const LIJST_PUNTEN = { 'zeer zeldzaam': 100, 'zeldzaam': 50, 'vrij zeldzaam': 25 };
+        const LIJST_NIVEAUS = [
+            { xp: 0, naam: 'Beginnend spotter' }, { xp: 50, naam: 'Spotter' }, { xp: 150, naam: 'Gevorderd spotter' },
+            { xp: 400, naam: 'Kenner' }, { xp: 1000, naam: 'Natuurkenner' }, { xp: 2500, naam: 'Meester-spotter' },
+        ];
+        const DIT_JAAR = new Date().getFullYear();
+
+        function leesDex() { try { return JSON.parse(localStorage.getItem(DEX_KEY)) || {}; } catch (e) { return {}; } }
+        function bewaarDex(d) { try { localStorage.setItem(DEX_KEY, JSON.stringify(d)); } catch (e) {} }
+        function lijstPunten(rarity) { return LIJST_PUNTEN[String(rarity || '').toLowerCase()] || 10; }
+        function soortKey(item) { return item.scientificName || item.name; }
+        function soortGroep(item) {
+            if (item.sizeLabel === 'Zeezoogdier') return 'sea';
+            return ['birds', 'herps', 'fish'].includes(item.size) ? item.size : 'mammal';
+        }
+        function jarenVan(x) {
+            const j = Array.isArray(x.jaren) ? x.jaren.slice() : [];
+            const eerste = new Date(x.date || '').getFullYear();
+            if (eerste && !j.includes(eerste)) j.push(eerste);
+            return j;
+        }
+        function opLijst(item, jaar = DIT_JAAR) { const x = leesDex()[soortKey(item)]; return !!x && jarenVan(x).includes(jaar); }
+        function jaarLijst(dex = leesDex()) { return Object.entries(dex).filter(([, x]) => jarenVan(x).includes(DIT_JAAR)); }
+
+        function mijlpalen(dex) {
+            const jaar = jaarLijst(dex).map(([, x]) => x);
+            const groepen = new Set(jaar.map(x => x.group));
+            const winter = jaar.filter(x => [11, 0, 1].includes(new Date(x.laatst || x.date).getMonth())).length;
+            return [
+                { id: 'eerste', icoon: '🌱', naam: 'Eerste soort', ok: jaar.length >= 1 },
+                { id: 'tien', icoon: '🔟', naam: '10 soorten', ok: jaar.length >= 10 },
+                { id: 'kwart', icoon: '🥉', naam: '25 soorten', ok: jaar.length >= 25 },
+                { id: 'vijftig', icoon: '🥇', naam: '50 soorten', ok: jaar.length >= 50 },
+                { id: 'zeldzaam', icoon: '💎', naam: 'Zeer zeldzame soort', ok: jaar.some(x => String(x.rarity).toLowerCase() === 'zeer zeldzaam') },
+                { id: 'allround', icoon: '🧭', naam: 'Vogel, zoogdier, vis én amfibie', ok: ['birds', 'mammal', 'fish', 'herps'].every(g => groepen.has(g)) },
+                { id: 'winter', icoon: '❄️', naam: '5 wintersoorten', ok: winter >= 5 },
+                { id: 'wolf', icoon: '🐺', naam: 'Wolf gezien', ok: jaar.some(x => x.name === 'Wolf') },
+            ];
+        }
+
+        function toggleLijst() {
+            document.getElementById('lijst-open').classList.toggle('hidden');
+            renderLijst();
+        }
+
+        function renderLijst() {
+            const el = document.getElementById('lijst');
+            if (!el) return;
+            const dex = leesDex();
+            const jaar = jaarLijst(dex);
+            const xpJaar = jaar.reduce((t, [, x]) => t + lijstPunten(x.rarity), 0);
+            const xpTotaal = Object.values(dex).reduce((t, x) => t + lijstPunten(x.rarity) * jarenVan(x).length, 0);
+            let niv = LIJST_NIVEAUS[0], volgende = null;
+            LIJST_NIVEAUS.forEach((n, i) => { if (xpTotaal >= n.xp) { niv = n; volgende = LIJST_NIVEAUS[i + 1] || null; } });
+            const zeldzaam = jaar.filter(([, x]) => /zeldzaam/i.test(x.rarity || '')).length;
+
+            document.getElementById('lijst-jaar').textContent = DIT_JAAR;
+            document.getElementById('lijst-jaar2').textContent = DIT_JAAR;
+            document.getElementById('lijst-punten').textContent = xpJaar;
+            document.getElementById('lijst-kop').textContent = jaar.length
+                ? `${jaar.length} ${jaar.length === 1 ? 'soort' : 'soorten'} gezien${zeldzaam ? `, waarvan ${zeldzaam} zeldzaam` : ''}`
+                : 'Houd bij welke bijzondere dieren jij zelf ziet';
+            const pct = volgende ? Math.round(100 * (xpTotaal - niv.xp) / (volgende.xp - niv.xp)) : 100;
+            document.getElementById('lijst-bar').style.width = `${pct}%`;
+            document.getElementById('lijst-niveau').textContent = `${niv.naam}` + (volgende ? ` · nog ${volgende.xp - xpTotaal} punten tot ${volgende.naam}` : ' · hoogste niveau 🌟')
+                + (jaar.length ? '' : ' · tik op een waarneming en kies "Gezien"');
+
+            if (document.getElementById('lijst-open').classList.contains('hidden')) return;
+
+            document.getElementById('lijst-mijlpalen').innerHTML = mijlpalen(dex).map(b =>
+                `<span class="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold ${b.ok ? 'bg-amber-300 text-amber-950' : 'bg-slate-800 text-slate-500'}">${b.ok ? b.icoon : '🔒'} ${esc(b.naam)}</span>`).join('');
+
+            // Soorten binnen 30 km die nog niet op je jaarlijst staan, de meeste punten eerst
+            const per = new Map();
+            animals.forEach(a => {
+                if (getDistance(HOME.lat, HOME.lng, a.lat, a.lng) > 30 || a.daysAgo > 365) return;
+                const k = soortKey(a);
+                if (opLijst(a)) return;
+                const sp = per.get(k) || { key: k, name: a.name, emoji: a.emoji, rarity: a.rarity, n: 0, recent: 9999 };
+                sp.n++; sp.recent = Math.min(sp.recent, a.daysAgo);
+                per.set(k, sp);
+            });
+            const kansen = [...per.values()].filter(sp => sp.recent <= 60)
+                .sort((a, b) => lijstPunten(b.rarity) - lijstPunten(a.rarity) || b.n - a.n).slice(0, 8);
+            document.getElementById('lijst-plek').textContent = HOME.name;
+            const kEl = document.getElementById('lijst-kansen');
+            kEl.innerHTML = kansen.length
+                ? kansen.map((sp, i) => `<button data-i="${i}" class="lijst-kans bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-full px-2.5 py-1 text-xs text-slate-200 cursor-pointer">${esc(sp.emoji)} ${esc(sp.name)} <span class="text-amber-300 font-mono">+${lijstPunten(sp.rarity)}</span></button>`).join('')
+                : '<span class="text-xs text-slate-500">Nog even laden, of je hebt hier alles al gezien. 👏</span>';
+            kEl.querySelectorAll('.lijst-kans').forEach(b => b.onclick = async () => {
+                const sp = kansen[+b.dataset.i];
+                await selectSpecies({ key: sp.key, name: sp.name, emoji: sp.emoji, total: 0 });
+                document.getElementById('map')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            });
+
+            const items = jaar.map(([k, x]) => ({ k, ...x })).sort((a, b) => (b.laatst || b.date || '').localeCompare(a.laatst || a.date || ''));
+            document.getElementById('lijst-items').innerHTML = items.length
+                ? items.map(x => `<div class="flex items-center justify-between gap-2 bg-slate-950/60 border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs">
+                        <span class="text-slate-200 truncate">${esc(x.emoji)} ${esc(x.name)}</span>
+                        <span class="shrink-0 text-slate-500">${esc(new Date(x.laatst || x.date).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' }))} · <span class="text-amber-300 font-mono">+${lijstPunten(x.rarity)}</span></span></div>`).join('')
+                : '<span class="text-xs text-slate-500">Nog leeg. Zag je onderweg een dier van de kaart? Tik erop en kies "Gezien".</span>';
+        }
+
+        function lijstKnop(item) {
+            const el = document.getElementById('detail-lijst');
+            if (!el) return;
+            const x = leesDex()[soortKey(item)];
+            if (x && jarenVan(x).includes(DIT_JAAR)) {
+                el.innerHTML = `<div class="inline-flex flex-wrap items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 px-3 py-1.5 rounded-lg text-xs font-bold">
+                    ✅ Op je lijst van ${DIT_JAAR} <button id="lijst-weg" class="text-slate-400 underline font-normal cursor-pointer">toch niet gezien?</button></div>`;
+                document.getElementById('lijst-weg').onclick = () => zetOpLijst(item, false);
+            } else {
+                el.innerHTML = `<button id="lijst-aan" class="bg-amber-400 hover:bg-amber-300 text-amber-950 px-3 py-1.5 rounded-lg text-xs font-black cursor-pointer">✓ Ik heb een ${esc(item.name.toLowerCase())} gezien <span class="font-mono">+${lijstPunten(item.rarity)}</span></button>`
+                    + (x ? `<div class="text-[11px] text-slate-500 mt-1">Al eerder gezien, in ${esc(jarenVan(x).join(', '))}.</div>` : '');
+                document.getElementById('lijst-aan').onclick = () => zetOpLijst(item, true);
+            }
+        }
+
+        function zetOpLijst(item, aan) {
+            const dex = leesDex();
+            const k = soortKey(item);
+            const voor = new Set(mijlpalen(dex).filter(b => b.ok).map(b => b.id));
+            const nu = new Date().toISOString();
+            if (aan) {
+                const x = dex[k] || { name: item.name, emoji: item.emoji, rarity: item.rarity, group: soortGroep(item), date: nu };
+                x.jaren = jarenVan(x); if (!x.jaren.includes(DIT_JAAR)) x.jaren.push(DIT_JAAR);
+                x.laatst = nu; x.rarity = item.rarity;
+                dex[k] = x;
+            } else if (dex[k]) {
+                const j = jarenVan(dex[k]).filter(y => y !== DIT_JAAR);
+                if (j.length) { dex[k].jaren = j; dex[k].date = `${Math.min(...j)}-01-01T12:00:00Z`; delete dex[k].laatst; }
+                else delete dex[k];
+            }
+            bewaarDex(dex);
+            lijstKnop(item);
+            renderLijst();
+            renderData();
+            if (aan) {
+                const nieuw = mijlpalen(dex).filter(b => b.ok && !voor.has(b.id));
+                toonPunten(`+${lijstPunten(item.rarity)} punten · ${item.emoji} ${item.name}` + (nieuw.length ? `<div class="text-xs font-bold mt-0.5">Mijlpaal: ${nieuw.map(b => b.icoon + ' ' + esc(b.naam)).join(', ')}</div>` : ''));
+                if (window.goatcounter?.count) {
+                    window.goatcounter.count({ path: 'lijst-gezien', title: 'Mijn lijst: soort gezien', event: true });
+                    nieuw.forEach(b => window.goatcounter.count({ path: 'lijst-mijlpaal-' + b.id, title: 'Mijn lijst mijlpaal: ' + b.naam, event: true }));
+                }
+            }
+        }
+
+        function toonPunten(html) {
+            let m = document.getElementById('punten-melding');
+            if (!m) {
+                m = document.createElement('div');
+                m.id = 'punten-melding';
+                m.className = 'fixed left-1/2 -translate-x-1/2 bottom-6 z-[120] bg-amber-300 text-amber-950 font-black text-sm px-4 py-2.5 rounded-xl shadow-2xl text-center transition-opacity duration-500';
+                document.body.appendChild(m);
+            }
+            m.innerHTML = html;
+            m.style.opacity = '1';
+            clearTimeout(toonPunten.t);
+            toonPunten.t = setTimeout(() => { m.style.opacity = '0'; }, 2600);
+        }
+
+        async function deelLijst() {
+            const dex = leesDex();
+            const jaar = jaarLijst(dex).map(([, x]) => x);
+            const xp = jaar.reduce((t, x) => t + lijstPunten(x.rarity), 0);
+            const top = jaar.slice().sort((a, b) => lijstPunten(b.rarity) - lijstPunten(a.rarity)).slice(0, 3).map(x => `${x.emoji} ${x.name}`).join(', ');
+            const tekst = jaar.length
+                ? `Mijn Animal Radar-lijst ${DIT_JAAR}: ${jaar.length} ${jaar.length === 1 ? 'soort' : 'soorten'} en ${xp} punten${top ? `, met o.a. ${top}` : ''}. Wat zie jij onderweg? 👀`
+                : `Ik houd mijn eigen lijst bijzondere dieren bij op Animal Radar. Wat zie jij onderweg? 👀`;
+            const url = 'https://animalradar.nl/';
+            if (window.goatcounter?.count) window.goatcounter.count({ path: 'lijst-delen', title: 'Mijn lijst gedeeld', event: true });
+            try {
+                if (navigator.share) { await navigator.share({ text: tekst, url }); return; }
+            } catch (e) { if (e && e.name === 'AbortError') return; }
+            try { await navigator.clipboard.writeText(`${tekst} ${url}`); toonPunten('📋 Gekopieerd! Plak het in WhatsApp of op social media.'); }
+            catch (e) { prompt('Kopieer je lijst:', `${tekst} ${url}`); }
         }
 
         // ------------------------------------------------------------------
