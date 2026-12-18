@@ -1,6 +1,6 @@
 // Animal Radar – service worker
 // Zorgt dat de app snel opent en zonder internet de laatst geladen kaart toont.
-const VERSIE = 'ar-v1';
+const VERSIE = 'ar-v2';
 const SCHIL = [
   '/', '/index.html', '/kids.html', '/over.html', '/privacy.html',
   '/manifest.webmanifest', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png',
@@ -59,7 +59,9 @@ self.addEventListener('fetch', e => {
   if (url.hostname.includes('goatcounter') || url.hostname === 'gc.zgo.at') return;      // statistiek: nooit cachen
   if (url.hostname === 'api.pdok.nl') return;                                          // zoeken: altijd live
 
-  if (req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('.html'))) {
+  if (url.origin === location.origin && url.pathname.startsWith('/instagram/')) {
+    e.respondWith(netwerkEerst(req, 'instagram'));                                      // Instagram-post: altijd de nieuwste
+  } else if (req.mode === 'navigate' || (url.origin === location.origin && url.pathname.endsWith('.html'))) {
     e.respondWith(netwerkEerst(req, 'paginas'));                                        // pagina's: nieuwste versie, offline uit cache
   } else if (url.hostname === 'raw.githubusercontent.com') {
     e.respondWith(netwerkEerst(req, 'data'));                                           // waarnemingen: vers, offline de laatste

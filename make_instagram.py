@@ -15,6 +15,7 @@ import html
 import io
 import json
 import os
+import time
 import urllib.request
 from datetime import date, timedelta
 
@@ -334,7 +335,8 @@ def main():
         json.dump({w: p for w, p in sorted(geschiedenis.items()) if w in houd}, f, ensure_ascii=False, indent=1)
 
     # Pagina om alles te bewaren
-    plaatjes = "".join(f'<a href="{n}.jpg" download><img src="{n}.jpg" alt="Dia {n}"></a>' for n in range(1, len(slides) + 1))
+    v = int(time.time())   # nieuwe versie = nieuwe adressen, zodat een telefoon nooit oude plaatjes laat zien
+    plaatjes = "".join(f'<a href="{n}.jpg?v={v}" download><img src="{n}.jpg?v={v}" alt="Dia {n}"></a>' for n in range(1, len(slides) + 1))
     pagina = f"""<!DOCTYPE html>
 <html lang="nl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex"><title>Instagram-post | Animal Radar</title>
@@ -354,7 +356,7 @@ border-radius:10px;padding:12px 18px;font-weight:800;font-size:15px;margin:10px 
 <p>1. Bewaar dit plaatje en plaats het als Story.<br>
 2. Tik op het sticker-icoon, kies <b>Poll</b> en zet hem in het lege midden. Vraag: <b>Wist jij dit?</b> Antwoorden: <b>Ja!</b> / <b>Nee, wauw 🤯</b><br>
 3. Voeg eventueel een <b>Link</b>-sticker toe naar animalradar.nl.</p>
-<a href="story.jpg" download><img src="story.jpg" alt="Story: {html.escape(poll['name'])}" style="max-width:260px"></a>
+<a href="story.jpg?v={v}" download><img src="story.jpg?v={v}" alt="Story: {html.escape(poll['name'])}" style="max-width:260px"></a>
 <p>Bijgewerkt: {vandaag.isoformat()}. Elke maandag verschijnt hier een nieuwe post met een ander thema.</p></body></html>"""
     with open(os.path.join(UIT, "index.html"), "w", encoding="utf-8") as f:
         f.write(pagina)
