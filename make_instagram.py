@@ -39,6 +39,13 @@ HASHTAGS = {
 }
 
 
+# Soorten die al volop in het nieuws zijn: die laten we in de post weg, dan valt er meer te ontdekken.
+OVERSLAAN = {"Canis lupus"}
+# Voorkeur voor de Story-poll: dieren waarvan weinig mensen weten dat ze hier leven
+POLL_VOORKEUR = ["vleermuizen", "zeezoogdieren", "reptielen-amfibieen", "vissen", "zoogdieren", "vogels"]
+SH = 1920  # hoogte van een Story
+
+
 def font(grootte, vet=True):
     namen = (["DejaVuSans-Bold.ttf", "LiberationSans-Bold.ttf"] if vet else ["DejaVuSans.ttf", "LiberationSans-Regular.ttf"])
     for map_ in ("/usr/share/fonts/truetype/dejavu", "/usr/share/fonts/truetype/liberation", "/usr/share/fonts/truetype"):
@@ -149,6 +156,31 @@ def slide_soort(item, foto, nr, totaal):
     return img
 
 
+def story_poll(item, foto):
+    """Story (1080 x 1920) met een vraag; het midden blijft vrij voor de poll-sticker van Instagram."""
+    img = Image.new("RGB", (W, SH), BG)
+    if foto:
+        img.paste(vul(foto, W, SH), (0, 0))
+    verloop_boven(img, 620, 235)
+    verloop(img, 1380, SH, 245)
+    d = ImageDraw.Draw(img)
+    logo(d, 60, 110, 0.9)
+    tekst_breed(d, (60, 220), "Wist jij dat deze", font(84), WIT, W - 120)
+    tekst_breed(d, (60, 320), "in Nederland leeft?", font(84), WIT, W - 120)
+    kleur = KLEUR.get(item.get("rarity"), GROEN)
+    label = LABEL.get(item.get("rarity"), "BIJZONDER")
+    f_lab = font(30)
+    bw = d.textlength(label, font=f_lab) + 44
+    d.rounded_rectangle([60, 1560, 60 + bw, 1612], radius=26, fill=kleur)
+    d.text((82, 1568), label, font=f_lab, fill=BG)
+    tekst_breed(d, (60, 1630), item["name"], font(76), WIT, W - 120)
+    d.text((62, 1730), f"Gezien op {datum_nl(item['date'])} in {item['place']}", font=font(36, False), fill=(226, 232, 240))
+    credit = item.get("credit", "")
+    if foto and credit:
+        d.text((62, 1800), f"Foto: {credit.split(',')[0].replace('(c)', '©').strip()} · iNaturalist", font=font(24, False), fill=GRIJS)
+    return img
+
+
 def slide_voorkant(items, fotos, titel, ondertitel):
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
@@ -180,7 +212,8 @@ def main():
         print(f"Geen hoogtepunten gevonden ({e}); Instagram-post overgeslagen.")
         return
     dagen = h.get("days", 30)
-    items = [i for i in h.get("items", []) if i.get("photo_large") and bruikbare_licentie(i.get("license"))]
+    items = [i for i in h.get("items", []) if i.get("photo_large") and bruikbare_licentie(i.get("license"))
+             and i.get("sci") not in OVERSLAAN]
 
     # Afwisseling: eerst één per groep, daarna aanvullen
     gekozen, groepen = [], set()
@@ -212,6 +245,12 @@ def main():
     slides += [slide_soort(i, f, n + 1, len(gekozen)) for n, (i, f) in enumerate(zip(gekozen, fotos))]
     for n, s in enumerate(slides, 1):
         s.save(os.path.join(UIT, f"{n}.jpg"), quality=90)
+
+    # Story met poll: het dier waarvan de minste mensen weten dat het hier leeft
+    rang = {g: n for n, g in enumerate(POLL_VOORKEUR)}
+    pi = min(range(len(gekozen)), key=lambda n: (fotos[n] is None, rang.get(gekozen[n].get("groep"), 99), n))
+    poll = gekozen[pi]
+    story_poll(poll, fotos[pi]).save(os.path.join(UIT, "story.jpg"), quality=90)
 
     # Bijschrift
     regels = [f"✨ {titel}! Deze dieren zijn de afgelopen weken in Nederland gezien:", ""]
@@ -249,6 +288,11 @@ border-radius:10px;padding:12px 18px;font-weight:800;font-size:15px;margin:10px 
 <div class="raster">{plaatjes}</div>
 <button onclick="navigator.clipboard.writeText(document.getElementById('t').value).then(()=>this.textContent='✅ Gekopieerd')">📋 Kopieer tekst</button>
 <textarea id="t">{html.escape(tekst)}</textarea>
+<h1 style="margin-top:26px">📊 Story met poll</h1>
+<p>1. Bewaar dit plaatje en plaats het als Story.<br>
+2. Tik op het sticker-icoon, kies <b>Poll</b> en zet hem in het lege midden. Vraag: <b>Wist jij dit?</b> Antwoorden: <b>Ja!</b> / <b>Nee, wauw 🤯</b><br>
+3. Voeg eventueel een <b>Link</b>-sticker toe naar animalradar.nl.</p>
+<a href="story.jpg" download><img src="story.jpg" alt="Story: {html.escape(poll['name'])}" style="max-width:260px"></a>
 <p>Bijgewerkt: {vandaag.isoformat()}. Elke nacht verschijnt hier een nieuwe versie.</p></body></html>"""
     with open(os.path.join(UIT, "index.html"), "w", encoding="utf-8") as f:
         f.write(pagina)
