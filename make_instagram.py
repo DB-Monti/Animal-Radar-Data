@@ -49,6 +49,12 @@ OVERSLAAN |= {"Gadus morhua", "Pollachius pollachius", "Pollachius virens", "Mer
 # Voorkeur voor de Story-poll: dieren waarvan weinig mensen weten dat ze hier leven
 POLL_VOORKEUR = ["vleermuizen", "zeezoogdieren", "reptielen-amfibieen", "vissen", "zoogdieren", "vogels"]
 SH = 1920  # hoogte van een Story
+# Bekende dieren: mooi voor de carrousel, maar niet verrassend genoeg voor "Wist jij dat deze in Nederland leeft?"
+BEKEND = {"Haliaeetus albicilla", "Lutra lutra", "Castor fiber", "Canis lupus", "Phoca vitulina", "Halichoerus grypus",
+          "Phocoena phocoena", "Ciconia ciconia", "Platalea leucorodia", "Meles meles", "Vulpes vulpes", "Cervus elaphus",
+          "Capreolus capreolus", "Sus scrofa", "Alcedo atthis", "Bubo bubo", "Falco peregrinus", "Pandion haliaetus",
+          "Grus grus", "Ardea alba", "Bison bonasus", "Martes foina", "Martes martes", "Lepus europaeus", "Sciurus vulgaris",
+          "Erinaceus europaeus", "Tyto alba", "Accipiter gentilis", "Buteo buteo", "Cygnus cygnus", "Hippocampus hippocampus"}
 
 
 def font(grootte, vet=True):
@@ -297,7 +303,8 @@ def main():
 
     # Story met poll: het dier waarvan de minste mensen weten dat het hier leeft
     rang = {g: n for n, g in enumerate(POLL_VOORKEUR)}
-    pi = min(range(len(gekozen)), key=lambda n: (fotos[n] is None, rang.get(gekozen[n].get("groep"), 99), n))
+    pi = min(range(len(gekozen)), key=lambda n: (fotos[n] is None, gekozen[n]["sci"] in BEKEND,
+                                                 rang.get(gekozen[n].get("groep"), 99), gekozen[n].get("nat") or 99999, n))
     poll = gekozen[pi]
     story_poll(poll, fotos[pi]).save(os.path.join(UIT, "story.jpg"), quality=90)
 
