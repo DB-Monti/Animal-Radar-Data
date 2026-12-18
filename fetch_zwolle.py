@@ -627,6 +627,19 @@ def is_protected(meta):
 # ---------------------------------------------------------------------------
 
 
+# Soorten die in Nederland alleen in een klein gebied wild voorkomen. Daarbuiten gaat het
+# vrijwel altijd om ontsnapte of uitgezette (terrarium)dieren: die tonen we niet.
+# (zuidgrens, noordgrens, westgrens, oostgrens)
+WILD_GEBIED = {
+    "Salamandra salamandra": (50.7, 51.0, 5.6, 6.1),   # vuursalamander: alleen Zuid-Limburg
+}
+
+
+def buiten_wild_gebied(sci, lat, lng):
+    g = WILD_GEBIED.get(sci)
+    return bool(g) and not (g[0] <= float(lat) <= g[1] and g[2] <= float(lng) <= g[3])
+
+
 def make_record(rid, meta, lat, lng, place, date, protected, source, url, desc):
     rec = {
         "id": rid,
@@ -662,6 +675,8 @@ def build_records(occurrences, meta, inat_ids_in_gbif):
         lat, lng = occ.get("decimalLatitude"), occ.get("decimalLongitude")
         date = (occ.get("eventDate") or "")[:10]
         if lat is None or lng is None or len(date) < 10:   # alleen waarnemingen met een volledige datum
+            continue
+        if buiten_wild_gebied(meta["scientificName"], lat, lng):
             continue
         if protected:
             lat, lng = round(float(lat), 2), round(float(lng), 2)
@@ -712,7 +727,7 @@ def build_inat_record(obs, meta):
     else:
         return None
     date = (obs.get("observed_on") or "")[:10]
-    if not date:
+    if len(date) < 10 or buiten_wild_gebied(meta["scientificName"], lat, lng):
         return None
     protected = is_protected(meta) or bool(obs.get("obscured"))
     parts = [p for p in (nette_plek_deel(p) for p in str(obs.get("place_guess") or "").split(",")) if p]
