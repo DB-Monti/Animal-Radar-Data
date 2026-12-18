@@ -589,6 +589,30 @@ def main():
     with open(os.path.join(OUT, "highlights.json"), "w", encoding="utf-8") as f:
         json.dump({"days": venster, "items": hoogtepunten}, f, ensure_ascii=False, separators=(",", ":"))
 
+    # Ruimere keuzelijst voor de wekelijkse Instagram-post (zodat die elke week anders is):
+    # alle zeldzame en opvallende soorten van de laatste 60 dagen met een bruikbare foto
+    keuze = []
+    for sp in alle:
+        recent = [r for r in sp["recs"] if dagen(r) <= 60]
+        foto = fotos.get(sp["sci"]) or {}
+        if not recent or not foto.get("url"):
+            continue
+        r = max(recent, key=lambda x: x.get("seenAt", ""))
+        if r.get("rarity") not in rang:
+            continue
+        nat = soortinfo.get(sp["sci"], {}).get("nat", 0) or 0
+        keuze.append({
+            "name": sp["name"], "sci": sp["sci"], "emoji": sp["emoji"], "slug": sp["slug"],
+            "rarity": r.get("rarity"), "date": r.get("seenAt", "")[:10], "place": nette_plek(r.get("place")),
+            "count": len(recent), "dagen": dagen(r), "nat": nat, "groep": sp["groep"],
+            "credit": foto.get("credit", ""), "license": foto.get("license", ""),
+            "photo_large": foto.get("url", "").replace("/medium.", "/large."),
+            "photo": foto.get("url", "").replace("/medium.", "/small."),
+        })
+    keuze.sort(key=lambda k: (rang.get(k["rarity"], 3), k["dagen"] > 21, k["nat"] or 99999))
+    with open(os.path.join(OUT, "kandidaten.json"), "w", encoding="utf-8") as f:
+        json.dump({"items": keuze}, f, ensure_ascii=False, separators=(",", ":"))
+
     with open(os.path.join(OUT, "slugs.json"), "w", encoding="utf-8") as f:     # voor links vanaf de kaart
         json.dump({s["sci"]: s["slug"] for s in alle}, f, ensure_ascii=False, separators=(",", ":"))
     for oud in glob.glob(os.path.join(OUT, "*.html")):          # soorten die niet meer voorkomen opruimen

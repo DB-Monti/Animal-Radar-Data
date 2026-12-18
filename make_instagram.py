@@ -16,7 +16,7 @@ import io
 import json
 import os
 import urllib.request
-from datetime import date
+from datetime import date, timedelta
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -41,6 +41,11 @@ HASHTAGS = {
 
 # Soorten die al volop in het nieuws zijn: die laten we in de post weg, dan valt er meer te ontdekken.
 OVERSLAAN = {"Canis lupus"}
+# Gewone consumptievissen: weinig gemeld, maar niet echt zeldzaam. "Zeer zeldzaam" zou op Instagram misleiden.
+OVERSLAAN |= {"Gadus morhua", "Pollachius pollachius", "Pollachius virens", "Merlangius merlangus", "Melanogrammus aeglefinus",
+              "Scophthalmus rhombus", "Scophthalmus maximus", "Pleuronectes platessa", "Solea solea", "Limanda limanda",
+              "Platichthys flesus", "Clupea harengus", "Sprattus sprattus", "Scomber scombrus", "Trachurus trachurus",
+              "Dicentrarchus labrax", "Sparus aurata", "Mullus surmuletus", "Engraulis encrasicolus", "Anguilla anguilla", "Carassius gibelio"}
 # Voorkeur voor de Story-poll: dieren waarvan weinig mensen weten dat ze hier leven
 POLL_VOORKEUR = ["vleermuizen", "zeezoogdieren", "reptielen-amfibieen", "vissen", "zoogdieren", "vogels"]
 SH = 1920  # hoogte van een Story
@@ -205,41 +210,85 @@ def slide_voorkant(items, fotos, titel, ondertitel):
     return img
 
 
+# Elke week een ander thema, zodat de posts afwisselen
+THEMAS = [
+    {"id": "mix", "titel": "Bijzonder deze week", "groepen": None,
+     "intro": "Deze bijzondere dieren zijn de afgelopen tijd in Nederland gezien:"},
+    {"id": "vogels", "titel": "Vogels van de week", "groepen": {"vogels"},
+     "intro": "Zeldzame vogels die de afgelopen tijd in Nederland zijn gezien:"},
+    {"id": "verborgen", "titel": "Verborgen Nederland", "groepen": {"zoogdieren", "vleermuizen", "reptielen-amfibieen", "zeezoogdieren"},
+     "intro": "Ze leven hier, maar je ziet ze bijna nooit. Recent gezien in Nederland:"},
+    {"id": "water", "titel": "Onder water", "groepen": {"vissen", "zeezoogdieren"},
+     "intro": "Wat zwemt er eigenlijk in onze zee en rivieren? Recent gezien:"},
+]
+PAUZE_WEKEN = 4          # een soort komt pas na zoveel weken opnieuw in een post
+GESCHIEDENIS = os.path.join(UIT, "geschiedenis.json")
+
+
+def weeknummer(d):
+    j, w, _ = d.isocalendar()
+    return f"{j}-W{w:02d}"
+
+
+def kies_voor_week(kandidaten, thema, recent_gebruikt, n=4):
+    pool = [i for i in kandidaten if i["sci"] not in recent_gebruikt and i["sci"] not in OVERSLAAN
+            and bruikbare_licentie(i.get("license"))
+            and (thema["groepen"] is None or i.get("groep") in thema["groepen"])]
+    pool.sort(key=lambda i: (i.get("dagen", 99) > 21,))      # verse waarnemingen eerst, verder op zeldzaamheid
+    gekozen, per_groep = [], {}
+    max_per_groep = 2 if thema["groepen"] is None or len(thema["groepen"]) > 1 else n
+    for i in pool:
+        if per_groep.get(i["groep"], 0) < max_per_groep:
+            gekozen.append(i)
+            per_groep[i["groep"]] = per_groep.get(i["groep"], 0) + 1
+        if len(gekozen) == n:
+            break
+    return gekozen
+
+
 def main():
     try:
-        h = json.load(open(os.path.join("soorten", "highlights.json"), encoding="utf-8"))
+        kandidaten = json.load(open(os.path.join("soorten", "kandidaten.json"), encoding="utf-8"))["items"]
     except Exception as e:
-        print(f"Geen hoogtepunten gevonden ({e}); Instagram-post overgeslagen.")
+        print(f"Geen keuzelijst gevonden ({e}); Instagram-post overgeslagen.")
         return
-    dagen = h.get("days", 30)
-    items = [i for i in h.get("items", []) if i.get("photo_large") and bruikbare_licentie(i.get("license"))
-             and i.get("sci") not in OVERSLAAN]
+    try:
+        geschiedenis = json.load(open(GESCHIEDENIS, encoding="utf-8"))
+    except Exception:
+        geschiedenis = {}
 
-    # Afwisseling: eerst één per groep, daarna aanvullen
-    gekozen, groepen = [], set()
-    for i in items:
-        if i.get("groep") not in groepen:
-            gekozen.append(i)
-            groepen.add(i.get("groep"))
-        if len(gekozen) == 4:
-            break
-    for i in items:
-        if len(gekozen) == 4:
-            break
-        if i not in gekozen:
-            gekozen.append(i)
-    if len(gekozen) < 2:
-        print("Te weinig hoogtepunten met een bruikbare foto; Instagram-post overgeslagen.")
-        return
+    vandaag = date.today()
+    week = weeknummer(vandaag)
+    vorige = {weeknummer(vandaag - timedelta(weeks=k)) for k in range(1, PAUZE_WEKEN + 1)}
+    recent_gebruikt = {sci for w, p in geschiedenis.items() if w in vorige for sci in p.get("sci", [])}
+    per_sci = {i["sci"]: i for i in kandidaten}
+
+    # Binnen een week blijft de post hetzelfde (dan kun je hem posten wanneer het uitkomt)
+    deze = geschiedenis.get(week)
+    if deze and all(sci in per_sci for sci in deze.get("sci", [])):
+        thema = next((t for t in THEMAS if t["id"] == deze.get("thema")), THEMAS[0])
+        gekozen = [per_sci[sci] for sci in deze["sci"]]
+    else:
+        # Volgende thema na dat van de vorige post
+        eerder = [p.get("thema") for w, p in sorted(geschiedenis.items()) if w < week]
+        ids = [t["id"] for t in THEMAS]
+        thema = THEMAS[(ids.index(eerder[-1]) + 1) % len(THEMAS)] if eerder and eerder[-1] in ids else THEMAS[3]
+        gekozen = kies_voor_week(kandidaten, thema, recent_gebruikt)
+        if len(gekozen) < 3:                       # te weinig voor dit thema: dan een gemengde post
+            thema = THEMAS[0]
+            gekozen = kies_voor_week(kandidaten, thema, recent_gebruikt)
+        if len(gekozen) < 2:
+            print("Te weinig nieuwe soorten met een bruikbare foto; Instagram-post overgeslagen.")
+            return
+    dagen = 30
+    titel = thema["titel"]
 
     fotos = [haal_foto(i["photo_large"]) or haal_foto(i.get("photo", "").replace("/small.", "/medium.")) for i in gekozen]
-    titel = "Bijzonder deze maand" if dagen <= 30 else "Bijzonder gezien"
-    vandaag = date.today()
     ondertitel = f"{len(gekozen)} bijzondere dieren in Nederland · {MAANDEN[vandaag.month - 1]} {vandaag.year}"
 
     os.makedirs(UIT, exist_ok=True)
     for f in os.listdir(UIT):
-        if f.endswith(".jpg"):
+        if f.endswith(".jpg") and f[0].isdigit():
             os.remove(os.path.join(UIT, f))
     slides = [slide_voorkant(gekozen, fotos, titel, ondertitel)]
     slides += [slide_soort(i, f, n + 1, len(gekozen)) for n, (i, f) in enumerate(zip(gekozen, fotos))]
@@ -253,7 +302,7 @@ def main():
     story_poll(poll, fotos[pi]).save(os.path.join(UIT, "story.jpg"), quality=90)
 
     # Bijschrift
-    regels = [f"✨ {titel}! Deze dieren zijn de afgelopen weken in Nederland gezien:", ""]
+    regels = [f"✨ {titel}! {thema['intro']}", ""]
     for i in gekozen:
         regels.append(f"• {i['name']} – {LABEL.get(i.get('rarity'), '').lower()}, {datum_nl(i['date'])} in {i['place']}")
     regels += ["", "Welke heb jij weleens gezien? 👇", "",
@@ -271,6 +320,12 @@ def main():
     with open(os.path.join(UIT, "tekst.txt"), "w", encoding="utf-8") as f:
         f.write(tekst)
 
+    # Onthouden wat er deze week in de post staat (oudere weken dan een half jaar opruimen)
+    geschiedenis[week] = {"thema": thema["id"], "sci": [i["sci"] for i in gekozen]}
+    houd = {weeknummer(vandaag - timedelta(weeks=k)) for k in range(0, 27)}
+    with open(GESCHIEDENIS, "w", encoding="utf-8") as f:
+        json.dump({w: p for w, p in sorted(geschiedenis.items()) if w in houd}, f, ensure_ascii=False, indent=1)
+
     # Pagina om alles te bewaren
     plaatjes = "".join(f'<a href="{n}.jpg" download><img src="{n}.jpg" alt="Dia {n}"></a>' for n in range(1, len(slides) + 1))
     pagina = f"""<!DOCTYPE html>
@@ -282,7 +337,7 @@ h1{{color:#fff;font-size:22px;margin:0 0 4px}}p{{margin:6px 0 14px;color:#94a3b8
 img{{width:100%;border-radius:10px;display:block}}textarea{{width:100%;box-sizing:border-box;height:260px;background:#0f172a;color:#e2e8f0;
 border:1px solid #334155;border-radius:10px;padding:12px;font:14px/1.5 system-ui}}button{{background:#34d399;color:#020617;border:0;
 border-radius:10px;padding:12px 18px;font-weight:800;font-size:15px;margin:10px 0}}</style></head>
-<body><h1>📸 Instagram-post van vandaag</h1>
+<body><h1>📸 Instagram-post van deze week</h1>
 <p>1. Houd je vinger op elke foto en kies <b>Bewaar in Foto's</b> (in volgorde 1 tot {len(slides)}).<br>
 2. Kopieer de tekst hieronder.<br>3. Maak in Instagram een nieuw bericht, kies de foto's als carrousel en plak de tekst.</p>
 <div class="raster">{plaatjes}</div>
@@ -293,7 +348,7 @@ border-radius:10px;padding:12px 18px;font-weight:800;font-size:15px;margin:10px 
 2. Tik op het sticker-icoon, kies <b>Poll</b> en zet hem in het lege midden. Vraag: <b>Wist jij dit?</b> Antwoorden: <b>Ja!</b> / <b>Nee, wauw 🤯</b><br>
 3. Voeg eventueel een <b>Link</b>-sticker toe naar animalradar.nl.</p>
 <a href="story.jpg" download><img src="story.jpg" alt="Story: {html.escape(poll['name'])}" style="max-width:260px"></a>
-<p>Bijgewerkt: {vandaag.isoformat()}. Elke nacht verschijnt hier een nieuwe versie.</p></body></html>"""
+<p>Bijgewerkt: {vandaag.isoformat()}. Elke maandag verschijnt hier een nieuwe post met een ander thema.</p></body></html>"""
     with open(os.path.join(UIT, "index.html"), "w", encoding="utf-8") as f:
         f.write(pagina)
     print(f"Instagram-post gemaakt: {len(slides)} dia's, {sum(1 for f in fotos if f)} met foto.")
