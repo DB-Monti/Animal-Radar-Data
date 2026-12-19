@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-18T08:55:51+00:00",
- "minuten": 34.2,
+ "generated": "2026-12-19T08:29:03+00:00",
+ "minuten": 30.9,
  "diergroepen": {
   "Aves": {
    "key": 212,
@@ -136,10 +136,10 @@
  "mislukte_verzoeken": 2,
  "waarnemingen_per_groep": {
   "herps": 2265,
-  "birds": 21805,
+  "birds": 21803,
   "large": 920,
   "fish": 8002,
-  "medium": 5839,
+  "medium": 5834,
   "wolf": 137
  },
  "tegels": {
@@ -171,7 +171,7 @@
   "r1c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1565
+   "aantal": 1564
   },
   "r1c3": {
    "fouten": 0,
@@ -186,12 +186,12 @@
   "r2c1": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 2908
+   "aantal": 2906
   },
   "r2c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1872
+   "aantal": 1871
   },
   "r2c3": {
    "fouten": 0,
@@ -211,12 +211,12 @@
   "r3c1": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 2932
+   "aantal": 2930
   },
   "r3c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1865
+   "aantal": 1864
   },
   "r3c3": {
    "fouten": 0,
@@ -226,7 +226,7 @@
   "r3c4": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1225
+   "aantal": 1224
   },
   "r4c0": {
    "fouten": 0,
@@ -271,14 +271,14 @@
   "r5c4": {
    "fouten": 2,
    "gehouden": false,
-   "aantal": 1117
+   "aantal": 1118
   }
  },
  "stats": {
   "Zeer Zeldzaam": 480,
   "Zeldzaam": 851,
   "Vrij Zeldzaam": 1043,
-  "iNaturalist": 863,
+  "iNaturalist": 855,
   "exoten": 902,
   "Opvallend": 1078
  }
