@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-21T09:30:20+00:00",
- "minuten": 30.6,
+ "generated": "2026-12-22T09:27:52+00:00",
+ "minuten": 28.7,
  "diergroepen": {
   "Aves": {
    "key": 212,
-   "waarnemingen_nl": 11107079
+   "waarnemingen_nl": 11107087
   },
   "Mammalia": {
    "key": 359,
@@ -135,11 +135,11 @@
  "opvallende_soorten": 54,
  "mislukte_verzoeken": 3,
  "waarnemingen_per_groep": {
-  "herps": 2251,
-  "birds": 21784,
+  "herps": 2249,
+  "birds": 21781,
   "large": 916,
   "fish": 8002,
-  "medium": 5841,
+  "medium": 5840,
   "wolf": 137
  },
  "tegels": {
@@ -161,7 +161,7 @@
   "r1c0": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 2592
+   "aantal": 2591
   },
   "r1c1": {
    "fouten": 0,
@@ -171,12 +171,12 @@
   "r1c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1562
+   "aantal": 1561
   },
   "r1c3": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1431
+   "aantal": 1430
   },
   "r2c0": {
    "fouten": 0,
@@ -186,17 +186,17 @@
   "r2c1": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 2904
+   "aantal": 2906
   },
   "r2c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1874
+   "aantal": 1875
   },
   "r2c3": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1921
+   "aantal": 1918
   },
   "r2c4": {
    "fouten": 0,
@@ -216,7 +216,7 @@
   "r3c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1864
+   "aantal": 1863
   },
   "r3c3": {
    "fouten": 0,
@@ -241,12 +241,12 @@
   "r4c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1788
+   "aantal": 1787
   },
   "r4c3": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1704
+   "aantal": 1705
   },
   "r4c4": {
    "fouten": 0,
@@ -266,19 +266,19 @@
   "r5c3": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 2106
+   "aantal": 2105
   },
   "r5c4": {
    "fouten": 3,
    "gehouden": false,
-   "aantal": 1110
+   "aantal": 1109
   }
  },
  "stats": {
   "Zeer Zeldzaam": 480,
   "Zeldzaam": 850,
   "Vrij Zeldzaam": 1043,
-  "iNaturalist": 834,
+  "iNaturalist": 829,
   "exoten": 902,
   "Opvallend": 1077
  }
