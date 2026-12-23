@@ -5151,5 +5151,17 @@
 "credit": "(c) Бобаченко Елена, some rights reserved (CC BY-NC), uploaded by Бобаченко Елена",
 "license": "CC-BY-NC",
 "taxon": 12830
+},
+"Raja microocellata": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/116397307/medium.jpg",
+"credit": "(c) Ana Claudia Ferreira, some rights reserved (CC BY-NC), uploaded by Ana Claudia Ferreira",
+"license": "CC-BY-NC",
+"taxon": 61752
+},
+"Spinachia spinachia": {
+"url": "https://inaturalist-open-data.s3.amazonaws.com/photos/707146203/medium.jpg",
+"credit": "(c) Tony Gilbert, some rights reserved (CC BY-SA), uploaded by Tony Gilbert",
+"license": "CC-BY-SA",
+"taxon": 84083
 }
 }
