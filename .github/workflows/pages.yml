@@ -5,7 +5,7 @@ on:
     workflows: ["Update Natuurdata Nederland"]
     types: [completed]
   push:
-    paths: ["make_pages.py", "make_instagram.py"]
+    paths: ["make_pages.py", "make_instagram.py", "make_hotspots.py"]
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,7 @@ jobs:
         run: |
           pip install --quiet pillow
           python3 make_instagram.py || echo "Instagram-post overgeslagen"
+          python3 make_hotspots.py || echo "Hotspot-post overgeslagen"
       - name: Opslaan
         run: |
           git config user.name "github-actions[bot]"

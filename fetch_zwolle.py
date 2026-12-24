@@ -237,6 +237,8 @@ ALLEEN_WILDE_SOORTEN = {
                     "Tetrao urogallus", "Lagopus lagopus", "Lagopus muta"},
 }
 EXOOT_SOORTEN = {
+    # verwilderde huisdieren
+    "Equus asinus", "Equus caballus", "Capra hircus",
     # duiven
     "Streptopelia roseogrisea", "Streptopelia hypopyrrha", "Spilopelia senegalensis", "Spilopelia chinensis",
     "Chalcophaps indica", "Ocyphaps lophotes",

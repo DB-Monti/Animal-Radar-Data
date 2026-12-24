@@ -357,6 +357,7 @@ border-radius:10px;padding:12px 18px;font-weight:800;font-size:15px;margin:10px 
 2. Tik op het sticker-icoon, kies <b>Poll</b> en zet hem in het lege midden. Vraag: <b>Wist jij dit?</b> Antwoorden: <b>Ja!</b> / <b>Nee, wauw 🤯</b><br>
 3. Voeg eventueel een <b>Link</b>-sticker toe naar animalradar.nl.</p>
 <a href="story.jpg?v={v}" download><img src="story.jpg?v={v}" alt="Story: {html.escape(poll['name'])}" style="max-width:260px"></a>
+<p style="margin-top:26px">📍 Ook klaar: <a href="hotspots/">post over de hotspots voor zeldzame dieren</a>.</p>
 <p>Bijgewerkt: {vandaag.isoformat()}. Elke maandag verschijnt hier een nieuwe post met een ander thema.</p></body></html>"""
     with open(os.path.join(UIT, "index.html"), "w", encoding="utf-8") as f:
         f.write(pagina)
