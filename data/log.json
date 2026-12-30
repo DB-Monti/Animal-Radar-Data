@@ -1,14 +1,14 @@
 {
- "generated": "2026-12-29T10:23:27+00:00",
- "minuten": 42.9,
+ "generated": "2026-12-30T10:05:08+00:00",
+ "minuten": 40.8,
  "diergroepen": {
   "Aves": {
    "key": 212,
-   "waarnemingen_nl": 11182759
+   "waarnemingen_nl": 11262885
   },
   "Mammalia": {
    "key": 359,
-   "waarnemingen_nl": 427515
+   "waarnemingen_nl": 433697
   },
   "Reptilia": {
    "key": 358,
@@ -16,7 +16,7 @@
   },
   "Amphibia": {
    "key": 131,
-   "waarnemingen_nl": 148628
+   "waarnemingen_nl": 148748
   },
   "Actinopterygii": {
    "key": 204,
@@ -24,7 +24,7 @@
   },
   "Elasmobranchii": {
    "key": 121,
-   "waarnemingen_nl": 4321
+   "waarnemingen_nl": 4430
   },
   "Actinopteri": {
    "key": null,
@@ -56,19 +56,19 @@
   },
   "Esociformes (vissen via Esox lucius, ORDER)": {
    "key": 548,
-   "waarnemingen_nl": 3499
+   "waarnemingen_nl": 3512
   },
   "Salmoniformes (vissen via Salmo salar, ORDER)": {
    "key": 1313,
-   "waarnemingen_nl": 299
+   "waarnemingen_nl": 302
   },
   "Gasterosteiformes (vissen via Gasterosteus aculeatus, ORDER)": {
    "key": 550,
-   "waarnemingen_nl": 4474
+   "waarnemingen_nl": 4484
   },
   "Anguilliformes (vissen via Anguilla anguilla, ORDER)": {
    "key": 495,
-   "waarnemingen_nl": 1348
+   "waarnemingen_nl": 1356
   },
   "Acipenseriformes (vissen via Acipenser sturio, ORDER)": {
    "key": 1103,
@@ -76,11 +76,11 @@
   },
   "Gadiformes (vissen via Gadus morhua, ORDER)": {
    "key": 549,
-   "waarnemingen_nl": 1441
+   "waarnemingen_nl": 1468
   },
   "Pleuronectiformes (vissen via Pleuronectes platessa, ORDER)": {
    "key": 588,
-   "waarnemingen_nl": 2259
+   "waarnemingen_nl": 2269
   },
   "Syngnathiformes (vissen via Hippocampus hippocampus, ORDER)": {
    "key": 773,
@@ -88,19 +88,19 @@
   },
   "Perciformes (vissen via Perca fluviatilis, ORDER)": {
    "key": 587,
-   "waarnemingen_nl": 14980
+   "waarnemingen_nl": 15037
   },
   "Cypriniformes (vissen via Cyprinus carpio, ORDER)": {
    "key": 1153,
-   "waarnemingen_nl": 19870
+   "waarnemingen_nl": 19892
   },
   "Clupeiformes (vissen via Alosa fallax, ORDER)": {
    "key": 538,
-   "waarnemingen_nl": 1906
+   "waarnemingen_nl": 1929
   },
   "Mugiliformes (vissen via Chelon labrosus, ORDER)": {
    "key": 1067,
-   "waarnemingen_nl": 564
+   "waarnemingen_nl": 567
   },
   "Siluriformes (vissen via Silurus glanis, ORDER)": {
    "key": 708,
@@ -108,7 +108,7 @@
   },
   "Atheriniformes (vissen via Atherina presbyter, ORDER)": {
    "key": 496,
-   "waarnemingen_nl": 345
+   "waarnemingen_nl": 358
   },
   "Beloniformes (vissen via Belone belone, ORDER)": {
    "key": 498,
@@ -124,22 +124,22 @@
   },
   "Scorpaeniformes (vissen via Cottus perifretum, ORDER)": {
    "key": 590,
-   "waarnemingen_nl": 1940
+   "waarnemingen_nl": 1947
   },
   "Osmeriformes (vissen via Osmerus eperlanus, ORDER)": {
    "key": 1068,
-   "waarnemingen_nl": 436
+   "waarnemingen_nl": 438
   }
  },
- "landelijk_geteld": 903,
+ "landelijk_geteld": 904,
  "opvallende_soorten": 54,
- "mislukte_verzoeken": 9,
+ "mislukte_verzoeken": 12,
  "waarnemingen_per_groep": {
-  "medium": 5717,
-  "birds": 15279,
-  "herps": 2078,
-  "fish": 6999,
-  "large": 881,
+  "medium": 5744,
+  "birds": 15289,
+  "herps": 2084,
+  "fish": 6992,
+  "large": 882,
   "wolf": 139
  },
  "tegels": {
@@ -151,17 +151,17 @@
   "r0c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 876
+   "aantal": 878
   },
   "r0c3": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1401
+   "aantal": 1405
   },
   "r1c0": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1839
+   "aantal": 1842
   },
   "r1c1": {
    "fouten": 0,
@@ -171,37 +171,37 @@
   "r1c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1341
+   "aantal": 1345
   },
   "r1c3": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1149
+   "aantal": 1162
   },
   "r2c0": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1442
+   "aantal": 1443
   },
   "r2c1": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 2288
+   "aantal": 2285
   },
   "r2c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1538
+   "aantal": 1540
   },
   "r2c3": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1432
+   "aantal": 1445
   },
   "r2c4": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 838
+   "aantal": 837
   },
   "r3c0": {
    "fouten": 0,
@@ -211,22 +211,22 @@
   "r3c1": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 2191
+   "aantal": 2198
   },
   "r3c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1443
+   "aantal": 1450
   },
   "r3c3": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1378
+   "aantal": 1380
   },
   "r3c4": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 993
+   "aantal": 995
   },
   "r4c0": {
    "fouten": 0,
@@ -236,22 +236,22 @@
   "r4c1": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1689
+   "aantal": 1693
   },
   "r4c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1245
+   "aantal": 1252
   },
   "r4c3": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1478
+   "aantal": 1480
   },
   "r4c4": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1205
+   "aantal": 1200
   },
   "r5c1": {
    "fouten": 0,
@@ -259,27 +259,27 @@
    "aantal": 180
   },
   "r5c2": {
-   "fouten": 0,
+   "fouten": 2,
    "gehouden": false,
-   "aantal": 1189
+   "aantal": 1158
   },
   "r5c3": {
-   "fouten": 6,
+   "fouten": 7,
    "gehouden": false,
-   "aantal": 1524
+   "aantal": 1527
   },
   "r5c4": {
    "fouten": 3,
    "gehouden": false,
-   "aantal": 852
+   "aantal": 853
   }
  },
  "stats": {
-  "Zeer Zeldzaam": 509,
-  "Zeldzaam": 909,
-  "Vrij Zeldzaam": 1030,
-  "iNaturalist": 815,
-  "exoten": 991,
+  "Zeer Zeldzaam": 494,
+  "Zeldzaam": 924,
+  "Vrij Zeldzaam": 1036,
+  "iNaturalist": 798,
+  "exoten": 993,
   "Opvallend": 1132
  }
 }
