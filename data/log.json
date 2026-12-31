@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-30T10:05:08+00:00",
- "minuten": 40.8,
+ "generated": "2026-12-31T10:09:54+00:00",
+ "minuten": 40.1,
  "diergroepen": {
   "Aves": {
    "key": 212,
@@ -133,11 +133,11 @@
  },
  "landelijk_geteld": 904,
  "opvallende_soorten": 54,
- "mislukte_verzoeken": 12,
+ "mislukte_verzoeken": 11,
  "waarnemingen_per_groep": {
-  "medium": 5744,
-  "birds": 15289,
-  "herps": 2084,
+  "medium": 5750,
+  "birds": 15292,
+  "herps": 2081,
   "fish": 6992,
   "large": 882,
   "wolf": 139
@@ -161,7 +161,7 @@
   "r1c0": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1842
+   "aantal": 1843
   },
   "r1c1": {
    "fouten": 0,
@@ -171,7 +171,7 @@
   "r1c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1345
+   "aantal": 1344
   },
   "r1c3": {
    "fouten": 0,
@@ -181,12 +181,12 @@
   "r2c0": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1443
+   "aantal": 1442
   },
   "r2c1": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 2285
+   "aantal": 2284
   },
   "r2c2": {
    "fouten": 0,
@@ -211,17 +211,17 @@
   "r3c1": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 2198
+   "aantal": 2197
   },
   "r3c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1450
+   "aantal": 1451
   },
   "r3c3": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1380
+   "aantal": 1377
   },
   "r3c4": {
    "fouten": 0,
@@ -236,12 +236,12 @@
   "r4c1": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1693
+   "aantal": 1694
   },
   "r4c2": {
    "fouten": 0,
    "gehouden": false,
-   "aantal": 1252
+   "aantal": 1257
   },
   "r4c3": {
    "fouten": 0,
@@ -259,27 +259,27 @@
    "aantal": 180
   },
   "r5c2": {
-   "fouten": 2,
+   "fouten": 3,
    "gehouden": false,
-   "aantal": 1158
+   "aantal": 1139
   },
   "r5c3": {
-   "fouten": 7,
+   "fouten": 5,
    "gehouden": false,
-   "aantal": 1527
+   "aantal": 1548
   },
   "r5c4": {
    "fouten": 3,
    "gehouden": false,
-   "aantal": 853
+   "aantal": 856
   }
  },
  "stats": {
   "Zeer Zeldzaam": 494,
-  "Zeldzaam": 924,
-  "Vrij Zeldzaam": 1036,
-  "iNaturalist": 798,
+  "Zeldzaam": 925,
+  "Vrij Zeldzaam": 1035,
+  "iNaturalist": 800,
   "exoten": 993,
-  "Opvallend": 1132
+  "Opvallend": 1133
  }
 }
