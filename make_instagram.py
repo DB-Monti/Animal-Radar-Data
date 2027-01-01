@@ -221,13 +221,13 @@ def slide_voorkant(items, fotos, titel, ondertitel):
 # Elke week een ander thema, zodat de posts afwisselen
 THEMAS = [
     {"id": "mix", "titel": "Bijzonder deze week", "groepen": None,
-     "intro": "Deze bijzondere dieren zijn de afgelopen tijd in Nederland gezien:"},
+     "intro": "Kijk eens wat er de afgelopen tijd allemaal in Nederland rondliep! 🤩"},
     {"id": "vogels", "titel": "Vogels van de week", "groepen": {"vogels"},
-     "intro": "Zeldzame vogels die de afgelopen tijd in Nederland zijn gezien:"},
+     "intro": "Verrekijkers in de aanslag, want deze zeldzame vogels lieten zich onlangs in Nederland zien! 🐦"},
     {"id": "verborgen", "titel": "Verborgen Nederland", "groepen": {"zoogdieren", "vleermuizen", "reptielen-amfibieen", "zeezoogdieren"},
-     "intro": "Ze leven hier, maar je ziet ze bijna nooit. Recent gezien in Nederland:"},
+     "intro": "Ze leven gewoon bij ons, maar je ziet ze bijna nooit. Deze geheimzinnige buren werden onlangs toch gespot! 🕵️"},
     {"id": "water", "titel": "Onder water", "groepen": {"vissen", "zeezoogdieren"},
-     "intro": "Wat zwemt er eigenlijk in onze zee en rivieren? Recent gezien:"},
+     "intro": "Wat zwemt er eigenlijk in onze zee en rivieren? 🌊 Dit werd onlangs gezien:"},
 ]
 PAUZE_WEKEN = 4          # een soort komt pas na zoveel weken opnieuw in een post
 GESCHIEDENIS = os.path.join(UIT, "geschiedenis.json")
@@ -313,10 +313,12 @@ def main():
     # Bijschrift
     regels = [f"✨ {titel}! {thema['intro']}", ""]
     for i in gekozen:
-        regels.append(f"• {i['name']} – {LABEL.get(i.get('rarity'), '').lower()}, {datum_nl(i['date'])} in {i['place']}")
-    regels += ["", "Welke heb jij weleens gezien? 👇", "",
-               "Bekijk alle bijzondere dieren bij jou in de buurt op animalradar.nl (link in bio).",
-               "Zelf iets bijzonders gezien? Meld het op Waarneming.nl of met de app ObsIdentify.", "",
+        regels.append(f"{i.get('emoji') or '•'} {i['name']} – {LABEL.get(i.get('rarity'), '').lower()}, {datum_nl(i['date'])} in {i['place']}")
+    regels += ["", "👇 Welke heb jij weleens gezien? Vertel het in de reacties, en tag iemand die dit ook moet zien!", "",
+               "🏆 Zag je er zelf eentje? Zet hem op je jaarlijst op animalradar.nl en pak je punten: tot wel 100 per soort!",
+               "🗺️ Kijk ook wat er bij jou in de buurt rondloopt (link in bio).",
+               "📱 Zelf iets bijzonders gespot? Meld het op Waarneming.nl of met de app ObsIdentify. Zo help je de natuur een handje!", "",
+               "💚 Houd afstand en blijf op de paden, dan blijft het voor de dieren ook leuk.", "",
                "📷 Foto's via iNaturalist:"]
     for i in gekozen:
         regels.append(f"{i['name']}: {i.get('credit', '').strip()}")
