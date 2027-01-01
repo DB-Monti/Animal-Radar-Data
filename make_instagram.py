@@ -41,6 +41,7 @@ HASHTAGS = {
 
 
 # Soorten die al volop in het nieuws zijn: die laten we in de post weg, dan valt er meer te ontdekken.
+MAX_HASHTAGS = 5  # limiet van Instagram
 OVERSLAAN = {"Canis lupus"}
 # Gewone consumptievissen: weinig gemeld, maar niet echt zeldzaam. "Zeer zeldzaam" zou op Instagram misleiden.
 OVERSLAAN |= {"Gadus morhua", "Pollachius pollachius", "Pollachius virens", "Merlangius merlangus", "Melanogrammus aeglefinus",
@@ -319,11 +320,12 @@ def main():
                "📷 Foto's via iNaturalist:"]
     for i in gekozen:
         regels.append(f"{i['name']}: {i.get('credit', '').strip()}")
-    tags = ["#animalradar #natuur #natuurfotografie #nederland #wildlifenederland #watjekentdaarzorgjevoor"]
+    # Instagram staat maximaal 5 hashtags toe: vaste tags eerst, dan die van de diergroepen
+    tags = ["#animalradar", "#natuur"]
     for g in dict.fromkeys(i.get("groep") for i in gekozen):
-        if g in HASHTAGS:
-            tags.append(HASHTAGS[g])
-    regels += ["", " ".join(tags)]
+        tags += HASHTAGS.get(g, "").split()
+    tags += ["#nederland", "#wildlifenederland"]
+    regels += ["", " ".join(list(dict.fromkeys(tags))[:MAX_HASHTAGS])]
     tekst = "\n".join(regels)
     with open(os.path.join(UIT, "tekst.txt"), "w", encoding="utf-8") as f:
         f.write(tekst)

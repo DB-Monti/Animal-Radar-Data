@@ -241,7 +241,7 @@ def main():
         "",
         "Bron: GBIF en iNaturalist. Foto's: iNaturalist (CC-licenties, maker op de foto vermeld).",
         "",
-        "#animalradar #natuur #nederland #vogelen #birding #zeldzaam #natuurfotografie #texel #wadden #hotspot",
+        "#animalradar #natuur #nederland #vogelen #hotspot",
     ])
     with open(os.path.join(UIT, "tekst.txt"), "w", encoding="utf-8") as f:
         f.write(tekst)
