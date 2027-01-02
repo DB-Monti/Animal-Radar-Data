@@ -1,6 +1,6 @@
 {
- "generated": "2027-01-01T10:32:00+00:00",
- "total": 35710,
+ "generated": "2027-01-02T09:57:26+00:00",
+ "total": 35697,
  "tiles": [
   {
    "id": "r0c0",
@@ -45,7 +45,7 @@
    "lngMin": 4.1,
    "lngMax": 4.9,
    "file": "tile_r1c1.json",
-   "count": 1531
+   "count": 1528
   },
   {
    "id": "r1c2",
@@ -54,7 +54,7 @@
    "lngMin": 4.9,
    "lngMax": 5.7,
    "file": "tile_r1c2.json",
-   "count": 1676
+   "count": 1670
   },
   {
    "id": "r1c3",
@@ -72,7 +72,7 @@
    "lngMin": 3.3,
    "lngMax": 4.1,
    "file": "tile_r2c0.json",
-   "count": 1443
+   "count": 1442
   },
   {
    "id": "r2c1",
@@ -81,7 +81,7 @@
    "lngMin": 4.1,
    "lngMax": 4.9,
    "file": "tile_r2c1.json",
-   "count": 2566
+   "count": 2562
   },
   {
    "id": "r2c2",
@@ -90,7 +90,7 @@
    "lngMin": 4.9,
    "lngMax": 5.7,
    "file": "tile_r2c2.json",
-   "count": 1916
+   "count": 1918
   },
   {
    "id": "r2c3",
@@ -99,7 +99,7 @@
    "lngMin": 5.7,
    "lngMax": 6.5,
    "file": "tile_r2c3.json",
-   "count": 1888
+   "count": 1887
   },
   {
    "id": "r2c4",
@@ -126,7 +126,7 @@
    "lngMin": 4.1,
    "lngMax": 4.9,
    "file": "tile_r3c1.json",
-   "count": 2518
+   "count": 2517
   },
   {
    "id": "r3c2",
@@ -135,7 +135,7 @@
    "lngMin": 4.9,
    "lngMax": 5.7,
    "file": "tile_r3c2.json",
-   "count": 1841
+   "count": 1847
   },
   {
    "id": "r3c3",
@@ -144,7 +144,7 @@
    "lngMin": 5.7,
    "lngMax": 6.5,
    "file": "tile_r3c3.json",
-   "count": 1682
+   "count": 1684
   },
   {
    "id": "r3c4",
@@ -180,7 +180,7 @@
    "lngMin": 5.7,
    "lngMax": 6.5,
    "file": "tile_r4c3.json",
-   "count": 1735
+   "count": 1734
   },
   {
    "id": "r4c4",
@@ -207,7 +207,7 @@
    "lngMin": 4.9,
    "lngMax": 5.7,
    "file": "tile_r5c2.json",
-   "count": 1173
+   "count": 1180
   },
   {
    "id": "r5c3",
@@ -216,7 +216,7 @@
    "lngMin": 5.7,
    "lngMax": 6.5,
    "file": "tile_r5c3.json",
-   "count": 1845
+   "count": 1827
   },
   {
    "id": "r5c4",
@@ -225,7 +225,7 @@
    "lngMin": 6.5,
    "lngMax": 7.3,
    "file": "tile_r5c4.json",
-   "count": 982
+   "count": 987
   }
  ]
 }
